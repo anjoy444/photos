@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+import { link } from '../lib/paths.js';
+
+interface Props {
+  title: string;
+  /** Hide the site header, for the full-screen viewer. */
+  bare?: boolean;
+}
+const { title, bare = false } = Astro.props;
+const siteName = '攝影作品集';
+---
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === siteName ? siteName : `${title}｜${siteName}`}</title>
+  </head>
+  <body class={bare ? 'bare' : undefined}>
+    {bare ? (
+      <slot />
+    ) : (
+      <>
+        <header class="site-header">
+          <a href={link()}><h1 class="site-title">{siteName}</h1></a>
+        </header>
+        <main>
+          <slot />
+        </main>
+      </>
+    )}
+  </body>
+</html>

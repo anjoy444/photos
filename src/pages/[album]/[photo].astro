@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadGallery } from '../../lib/gallery.js';
+import { link } from '../../lib/paths.js';
+import { cameraSettingsText } from '../../lib/exif.js';
+
+export async function getStaticPaths() {
+  const albums = await loadGallery();
+  return albums.flatMap((album) =>
+    album.photos.map((photo, index) => ({
+      params: { album: album.slug, photo: String(index + 1) },
+      props: { album, photo, position: index + 1 },
+    })),
+  );
+}
+
+const { album, photo, position } = Astro.props;
+const total = album.photos.length;
+const prev = position > 1 ? link(album.slug, position - 1) : null;
+const next = position < total ? link(album.slug, position + 1) : null;
+const back = link(album.slug);
+const settings = cameraSettingsText(photo.settings);
+---
+<Base title={`${album.title} ${position}/${total}`} bare>
+  <div class="viewer" data-prev={prev} data-next={next} data-album={back}>
+    <figure class="viewer-photo">
+      <img
+        src={photo.viewer.src}
+        width={photo.viewer.width}
+        height={photo.viewer.height}
+        alt={`${album.title} 第 ${position} 張`}
+        decoding="async"
+      />
+    </figure>
+    {prev && <a class="viewer-prev viewer-arrow" href={prev} rel="prev" aria-label="上一張">‹</a>}
+    {next && <a class="viewer-next viewer-arrow" href={next} rel="next" aria-label="下一張">›</a>}
+    <div class="viewer-bar">
+      <a class="viewer-back" href={back}>← {album.title}</a>
+      <span class="viewer-count">{position} / {total}</span>
+      {settings.length > 0 && (
+        <ul class="camera-settings" aria-label="拍攝參數">
+          {settings.map((value) => <li>{value}</li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+  <script>
+    import { targetForKey } from '../../lib/keys.js';
+
+    const viewer = document.querySelector<HTMLElement>('.viewer');
+    if (viewer) {
+      const links = {
+        prev: viewer.dataset.prev || null,
+        next: viewer.dataset.next || null,
+        album: viewer.dataset.album || null,
+      };
+      document.addEventListener('keydown', (event) => {
+        const target = targetForKey(event, links);
+        if (target) {
+          event.preventDefault();
+          window.location.href = target;
+        }
+      });
+    }
+  </script>
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadGallery } from '../lib/gallery.js';
+import { link } from '../lib/paths.js';
+
+const albums = await loadGallery();
+---
+<Base title="攝影作品集">
+  <div class="album-list">
+    {albums.map((album) => (
+      <a class="album-card" href={link(album.slug)}>
+        <img
+          src={album.cover.thumb.src}
+          width={album.cover.thumb.width}
+          height={album.cover.thumb.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="album-title">{album.title}</span>
+        <span class="album-date">{album.date}</span>
+      </a>
+    ))}
+  </div>
+</Base>

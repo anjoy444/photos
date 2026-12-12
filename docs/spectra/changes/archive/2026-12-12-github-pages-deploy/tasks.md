@@ -10,6 +10,6 @@
 ## 2. 第一次發布（需要擁有者）
 
 - [x] 2.1 擁有者在 GitHub 網站建立公開、空白（不勾選 README）的 repository `anjoy444/photos`，並讓這台電腦可以推送到 GitHub（GitHub Desktop 登入或設定 SSH key）；驗證：擁有者提供 repository 網址，`git ls-remote <網址>` 可以連線。
-- [ ] 2.2 [after: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1] 第一次 commit 並推送原始碼：代理人列出所有要 commit 的檔案給擁有者確認後才 commit，接著把本機分支改名為 `main`、把 `https://github.com/anjoy444/photos.git` 設為 `origin` 並推送 `main`；驗證：`git ls-files albums` 只有 `albums/.gitkeep`，`git push` 成功，GitHub 上看得到原始碼。
-- [ ] 2.3 [after: 2.2] 在 `albums/` 放入要公開的相簿後執行 `npm run deploy`；驗證：指令顯示輸出檢查通過並發布成功，GitHub 上的 repository 出現 `gh-pages` 分支，裡面有 `index.html`、`.nojekyll` 和 `_astro/`，沒有任何 `.jpg` 原始照片。
-- [ ] 2.4 [after: 2.3] 擁有者在 repository 的 Settings → Pages 把來源設為 `gh-pages` 分支的根目錄，等候幾分鐘後打開 `https://anjoy444.github.io/photos/`；驗證：首頁、相簿頁和看圖頁都能打開，圖片和樣式正常顯示。
+- [x] 2.2 [after: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1] 第一次 commit 並推送原始碼：代理人列出所有要 commit 的檔案給擁有者確認後才 commit，接著把本機分支改名為 `main`、把 `https://github.com/anjoy444/photos.git` 設為 `origin` 並推送 `main`；驗證：`git ls-files albums` 只有 `albums/.gitkeep`，`git push` 成功，GitHub 上看得到原始碼。
+- [x] 2.3 [after: 2.2] 在 `albums/` 放入要公開的相簿後執行 `npm run deploy`；驗證：指令顯示輸出檢查通過並發布成功，GitHub 上的 repository 出現 `gh-pages` 分支，裡面有 `index.html`、`.nojekyll` 和 `_astro/`，沒有任何 `.jpg` 原始照片。（實作時依照「發布時連開頭是點的檔案一起清掉」修正 `src/lib/deploy.js`：第一次發布後 `gh-pages` 分支殘留 `.claude/` 等原始碼檔案，修正後重新發布，分支只剩建置結果。）
+- [x] 2.4 [after: 2.3] 擁有者在 repository 的 Settings → Pages 把來源設為 `gh-pages` 分支的根目錄，等候幾分鐘後打開 `https://anjoy444.github.io/photos/`；驗證：首頁、相簿頁和看圖頁都能打開，圖片和樣式正常顯示。

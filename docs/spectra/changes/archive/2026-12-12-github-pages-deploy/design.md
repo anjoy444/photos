@@ -57,6 +57,10 @@ repository 是 `anjoy444/photos`，GitHub Pages 的網址是 `https://anjoy444.g
 
 `check` 預設是 `src/lib/check-output.js` 的 `checkOutput`，`publish` 預設是 `gh-pages` 套件的 `publish`；兩者都可以在測試裡替換。
 
+### 發布時連開頭是點的檔案一起清掉
+
+第一次發布時 `gh-pages` 分支還不存在，gh-pages 套件會從 `main` 的內容開始，再用不含點檔案的規則清除舊檔案，結果 `.claude/`、`.spectra.yaml` 等原始碼留在網站上。`src/lib/deploy.js` 傳入 `remove` 規則，連點檔案和點資料夾一起清除（不碰 `.git`）。`tests/deploy.test.js` 用本機的 bare repository 和真正的 gh-pages 套件驗證：`main` 有點檔案時，`gh-pages` 分支只剩建置結果。
+
 ### 用 public 資料夾的 .nojekyll 讓 GitHub Pages 正常提供 _astro 資料夾
 
 GitHub Pages 預設會用 Jekyll 處理網站，並略過名稱以底線開頭的資料夾，`dist/_astro/` 的圖片和樣式就會全部消失。在 `public/.nojekyll` 放一個空檔案，Astro 建置時會原樣複製到 `dist/.nojekyll`；因為 `gh-pages` 預設會略過以點開頭的檔案，所以發布時要帶 `dotfiles: true`。

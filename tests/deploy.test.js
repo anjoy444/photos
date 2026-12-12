@@ -73,3 +73,53 @@ describe('deploy command', () => {
     expect(result.stderr).toContain('npm run build');
   });
 });
+
+describe('deploySite with the real gh-pages publisher', () => {
+  let root;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'deploy-real-'));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
+    return r.stdout;
+  };
+
+  // spectra-scenario: site-deployment / Clean build is published
+  it('leaves only the build output on gh-pages, even when main has dotfiles', async () => {
+    // A bare "GitHub" repository whose main branch holds source files, including dot folders.
+    const remote = join(root, 'remote.git');
+    git(root, 'init', '-q', '--bare', '-b', 'main', remote);
+    const src = join(root, 'src');
+    git(root, 'clone', '-q', remote, src);
+    for (const f of ['.claude/settings.json', '.spectra.yaml', 'docs/specs/.gitkeep', 'README.md']) {
+      mkdirSync(join(src, f, '..'), { recursive: true });
+      writeFileSync(join(src, f), 'source');
+    }
+    git(src, 'add', '-A');
+    git(src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'source');
+    git(src, 'push', '-q', 'origin', 'main');
+
+    const dist = join(root, 'dist');
+    mkdirSync(join(dist, '_astro'), { recursive: true });
+    writeFileSync(join(dist, 'index.html'), '<h1>site</h1>');
+    writeFileSync(join(dist, '.nojekyll'), '');
+    writeFileSync(join(dist, '_astro', 'a.webp'), 'img');
+
+    const { default: ghpages } = await import('gh-pages');
+    ghpages.clean();
+    const publish = (d, options) =>
+      new Promise((resolve, reject) =>
+        ghpages.publish(d, { ...options, repo: remote, user: { name: 't', email: 't@t' } }, (err) =>
+          err ? reject(err) : resolve(),
+        ),
+      );
+    await deploySite({ dir: dist, check: clean, publish });
+
+    const files = git(remote, 'ls-tree', '-r', '--name-only', 'gh-pages').trim().split('\n').sort();
+    expect(files).toEqual(['.nojekyll', '_astro/a.webp', 'index.html']);
+    ghpages.clean();
+  }, 60_000);
+});

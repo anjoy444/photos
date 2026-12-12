@@ -1,0 +1,14 @@
+# Spectra app data
+.spectra/
+
+# Build output and dependencies
+node_modules/
+dist/
+.astro/
+.DS_Store
+tests/.tmp/
+
+# Original photos never go into git (full resolution, may carry GPS).
+# Only the empty folder marker is kept.
+albums/*
+!albums/.gitkeep

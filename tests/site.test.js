@@ -152,10 +152,12 @@ describe('site menu', () => {
   });
 
   // spectra-scenario: gallery-navigation / Follow block with Instagram and email
-  it.each([[''], ['events']])('shows the follow block with the handle and icon links at the bottom of /%s/', (path) => {
+  it.each([[''], ['events'], ['kyoto']])('shows the follow block with the handle and icon links at the bottom of /%s/', (path) => {
     const page = parse(readPage(site.dist, path));
-    const main = page.querySelector('main');
-    const block = main.childNodes.filter((n) => n.nodeType === 1).pop();
+    const children = page.querySelector('main').childNodes.filter((n) => n.nodeType === 1);
+    // On album pages only the back-to-top link follows the block.
+    if (children.at(-1).classList.contains('back-to-top-wrap')) children.pop();
+    const block = children.at(-1);
     expect(block.classList.contains('follow-block')).toBe(true);
     expect(block.querySelector('.follow-label').text.trim()).toBe('FOLLOW ME ON INSTAGRAM');
     const links = block.querySelectorAll('a').map((a) => [
@@ -171,8 +173,15 @@ describe('site menu', () => {
     expect(block.querySelectorAll('a svg')).toHaveLength(2);
   });
 
-  it.each([['kyoto'], ['about']])('shows no follow block on /%s/', (path) => {
-    expect(parse(readPage(site.dist, path)).querySelector('.follow-block')).toBeNull();
+  it('puts the follow block after the other albums on an album page', () => {
+    const classes = parse(readPage(site.dist, 'kyoto')).querySelector('main').childNodes
+      .filter((n) => n.nodeType === 1)
+      .map((n) => n.classList.value[0]);
+    expect(classes.slice(-3)).toEqual(['other-albums', 'follow-block', 'back-to-top-wrap']);
+  });
+
+  it('shows no follow block on the about page', () => {
+    expect(parse(readPage(site.dist, 'about')).querySelector('.follow-block')).toBeNull();
   });
 
   it('labels the about page 關於｜ABOUT in its heading and browser title', () => {
@@ -397,6 +406,7 @@ describe('site built with the project configuration', () => {
   it('shows no follow block on the home page or a category page', () => {
     expect(parse(readPage(own.dist, '')).querySelector('.follow-block')).toBeNull();
     expect(parse(readPage(own.dist, 'events')).querySelector('.follow-block')).toBeNull();
+    expect(parse(readPage(own.dist, 'kyoto')).querySelector('.follow-block')).toBeNull();
   });
 
   // spectra-scenario: site-profile / Name only

@@ -74,19 +74,19 @@ Every page except the home page SHALL show a menu with the site name linking to 
 - **WHEN** `site.yaml` has no `about`
 - **THEN** no page shows a `關於｜ABOUT` link
 
-### Requirement: Follow block on home and category pages
+### Requirement: Follow block on home, category and album pages
 
-When the site profile has an Instagram handle or an email, the home page SHALL show a follow block below the category entrances, and every category page SHALL show the same follow block below its album covers; on both it SHALL be the last part of the page content. When the profile has an Instagram handle, the block SHALL show the text `FOLLOW ME ON INSTAGRAM` and then the handle without `@` in uppercase, linking to the Instagram profile URL. Below that the block SHALL show an icon link to the Instagram profile URL when the handle is present and an icon link to `mailto:<email>` when the email is present, Instagram first. Each icon link SHALL have an accessible name: `Instagram` and `Email`. When the profile has neither, no page SHALL show a follow block. Album pages and the about page SHALL NOT show the follow block.
+When the site profile has an Instagram handle or an email, the home page SHALL show a follow block below the category entrances, every category page SHALL show the same follow block below its album covers, and every album page SHALL show it below its photos and its other albums section; on the home and category pages it SHALL be the last part of the page content, and on an album page only the back-to-top link SHALL follow it. When the profile has an Instagram handle, the block SHALL show the text `FOLLOW ME ON INSTAGRAM` and then the handle without `@` in uppercase, linking to the Instagram profile URL. Below that the block SHALL show an icon link to the Instagram profile URL when the handle is present and an icon link to `mailto:<email>` when the email is present, Instagram first. Each icon link SHALL have an accessible name: `Instagram` and `Email`. When the profile has neither, no page SHALL show a follow block. The about page SHALL NOT show the follow block.
 
 #### Scenario: Follow block with Instagram and email
 
 - **WHEN** `site.yaml` has `instagram: "@test.photo"` and `email: me@example.com`
-- **THEN** the home page and the `/events/` category page each show `FOLLOW ME ON INSTAGRAM`, then `TEST.PHOTO` linking to `https://www.instagram.com/test.photo/`, then an icon link named `Instagram` to `https://www.instagram.com/test.photo/` and an icon link named `Email` to `mailto:me@example.com`, in that order
+- **THEN** the home page, the `/events/` category page and the `/kyoto/` album page each show `FOLLOW ME ON INSTAGRAM`, then `TEST.PHOTO` linking to `https://www.instagram.com/test.photo/`, then an icon link named `Instagram` to `https://www.instagram.com/test.photo/` and an icon link named `Email` to `mailto:me@example.com`, in that order
 
 #### Scenario: No contact details
 
 - **WHEN** `site.yaml` has neither `instagram` nor `email`
-- **THEN** neither the home page nor any category page shows a follow block
+- **THEN** no home, category or album page shows a follow block
 
 ### Requirement: Menu marks the current page
 

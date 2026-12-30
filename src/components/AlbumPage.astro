@@ -1,5 +1,6 @@
 ---
 import AlbumCard from './AlbumCard.astro';
+import FollowBlock from './FollowBlock.astro';
 
 interface Props {
   album: any;
@@ -32,4 +33,5 @@ const { album, others } = Astro.props;
     </div>
   </section>
 )}
+<FollowBlock />
 <p class="back-to-top-wrap"><a class="back-to-top" href="#top">回到頂端</a></p>

@@ -121,9 +121,9 @@ describe('site menu', () => {
   it('shows the name, the categories with albums and 關於 on every page', () => {
     const expected = [
       ['測試攝影', '/'],
-      ['商業拍攝', '/commercial/'],
-      ['活動紀錄', '/events/'],
-      ['關於', '/about/'],
+      ['商業拍攝｜WORK', '/commercial/'],
+      ['活動紀錄｜EVENT', '/events/'],
+      ['關於｜ABOUT', '/about/'],
     ];
     expect(menu(site.dist, '')).toEqual(expected);
     expect(menu(site.dist, 'kyoto')).toEqual(expected);
@@ -132,9 +132,9 @@ describe('site menu', () => {
   // spectra-scenario: gallery-navigation / Current page on each kind of page
   // spectra-scenario: gallery-navigation / Current page on each kind of page / current page examples
   it.each([
-    ['events', ['活動紀錄']],
-    ['kyoto', ['活動紀錄']],
-    ['about', ['關於']],
+    ['events', ['活動紀錄｜EVENT']],
+    ['kyoto', ['活動紀錄｜EVENT']],
+    ['about', ['關於｜ABOUT']],
     ['', []],
   ])('marks the current page on /%s/', (path, marked) => {
     const current = parse(readPage(site.dist, path))
@@ -143,12 +143,28 @@ describe('site menu', () => {
     expect(current).toEqual(marked);
   });
 
+  it('labels the about page 關於｜ABOUT in its heading and browser title', () => {
+    const page = parse(readPage(site.dist, 'about'));
+    expect(page.querySelector('.about-heading').text.trim()).toBe('關於｜ABOUT');
+    expect(page.querySelector('title').text).toBe('關於｜ABOUT｜測試攝影');
+  });
+
+  it.each([
+    ['events', true],
+    ['kyoto', true],
+    ['', false],
+    ['about', true],
+  ])('uses the left sidebar layout on /%s/: %s', (path, sidebar) => {
+    const body = parse(readPage(site.dist, path)).querySelector('body');
+    expect(body.classList.contains('layout-sidebar')).toBe(sidebar);
+  });
+
   it('uses the site name in the browser title', () => {
     expect(parse(readPage(site.dist, 'kyoto')).querySelector('title').text).toBe('京都の秋｜測試攝影');
   });
 
   it('uses only the category name as the browser title of a category page', () => {
-    expect(parse(readPage(site.dist, 'events')).querySelector('title').text).toBe('活動紀錄');
+    expect(parse(readPage(site.dist, 'events')).querySelector('title').text).toBe('活動紀錄｜EVENT');
   });
 });
 
@@ -162,8 +178,8 @@ describe('home page', () => {
     expect(page.querySelector('.home-tagline').text.trim()).toBe('台北攝影師');
     const entrances = page.querySelectorAll('a.category-entrance');
     expect(entrances.map((a) => [a.querySelector('.category-name').text.trim(), a.getAttribute('href')])).toEqual([
-      ['商業拍攝', '/commercial/'],
-      ['活動紀錄', '/events/'],
+      ['商業拍攝｜WORK', '/commercial/'],
+      ['活動紀錄｜EVENT', '/events/'],
     ]);
   });
 
@@ -181,7 +197,7 @@ describe('category pages', () => {
   // spectra-scenario: gallery-navigation / Visitor opens a category
   it('lists the albums of the category newest first with title and year', () => {
     const page = parse(readPage(site.dist, 'events'));
-    expect(page.querySelector('.category-heading').text.trim()).toBe('活動紀錄');
+    expect(page.querySelector('.category-heading').text.trim()).toBe('活動紀錄｜EVENT');
     const cards = page.querySelectorAll('a.album-card');
     expect(
       cards.map((a) => [a.querySelector('.album-title').text.trim(), a.querySelector('.album-year').text.trim(), a.getAttribute('href')]),
@@ -342,7 +358,7 @@ describe('site built with the project configuration', () => {
     expect(own.status, own.output).toBe(0);
     expect(existsSync(join(own.dist, 'about'))).toBe(false);
     const labels = parse(readPage(own.dist, '')).querySelectorAll('.site-header a').map((a) => a.text.trim());
-    expect(labels).toEqual(['測試攝影', '商業拍攝', '活動紀錄']);
+    expect(labels).toEqual(['測試攝影', '商業拍攝｜WORK', '活動紀錄｜EVENT']);
   });
 
   // spectra-scenario: site-profile / Name only

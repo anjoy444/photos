@@ -10,12 +10,12 @@
 
 ### Requirement: Home page lists album covers
 
-The home page at `/` SHALL show the site name, the tagline when present, and one entrance per category that has at least one album, in category order. Each entrance SHALL show the category name and the large copy of the cover of that category's newest album, and SHALL link to the category page. A category with no albums SHALL NOT appear on the home page.
+The home page at `/` SHALL show the site name, the tagline when present, and one entrance per category that has at least one album, in category order. Each entrance SHALL show the category label and the large copy of the cover of that category's newest album, and SHALL link to the category page. A category with no albums SHALL NOT appear on the home page.
 
 #### Scenario: Visitor opens the home page
 
 - **WHEN** a visitor opens `/` while the commercial and events categories have albums and the wedding category has none
-- **THEN** the page shows the site name and two entrances, `商業拍攝` linking to `/commercial/` and then `活動紀錄` linking to `/events/`, and no wedding entrance
+- **THEN** the page shows the site name and two entrances, `商業拍攝｜WORK` linking to `/commercial/` and then `活動紀錄｜EVENT` linking to `/events/`, and no wedding entrance
 
 #### Scenario: Entrance image
 
@@ -57,21 +57,21 @@ All internal links SHALL be built from the configured site base path, so the sit
 
 ### Requirement: Site menu on every page
 
-Every page SHALL show a menu with the site name linking to `/`, then a link to each category page for categories that have at least one album, in category order, then `關於` linking to `/about/` when the site profile has about text.
+Every page SHALL show a menu with the site name linking to `/`, then a link labelled with the category label to each category page for categories that have at least one album, in category order, then `關於｜ABOUT` linking to `/about/` when the site profile has about text.
 
 #### Scenario: Menu contents
 
 - **WHEN** the commercial and wedding categories have albums and `site.yaml` has `about`
-- **THEN** the menu shows the site name, `商業拍攝`, `婚禮` and `關於`, in that order
+- **THEN** the menu shows the site name, `商業拍攝｜WORK`, `婚紗｜WEDDING` and `關於｜ABOUT`, in that order
 
 #### Scenario: No about text
 
 - **WHEN** `site.yaml` has no `about`
-- **THEN** the menu shows no `關於` link
+- **THEN** the menu shows no `關於｜ABOUT` link
 
 ### Requirement: Menu marks the current page
 
-The menu link for the current page SHALL carry `aria-current="page"`, and no other menu link SHALL carry it. On a category page the current link SHALL be that category; on an album page it SHALL be the album's category; on the about page it SHALL be `關於`. On the home page no menu link SHALL be marked.
+The menu link for the current page SHALL carry `aria-current="page"`, and no other menu link SHALL carry it. On a category page the current link SHALL be that category; on an album page it SHALL be the album's category; on the about page it SHALL be `關於｜ABOUT`. On the home page no menu link SHALL be marked.
 
 #### Scenario: Current page on each kind of page
 
@@ -82,19 +82,19 @@ The menu link for the current page SHALL carry `aria-current="page"`, and no oth
 
 | Page | Marked menu link |
 | ---- | ---------------- |
-| `/events/` | `活動紀錄` |
-| `/kyoto/` (album in 活動紀錄) | `活動紀錄` |
-| `/about/` | `關於` |
+| `/events/` | `活動紀錄｜EVENT` |
+| `/kyoto/` (album in 活動紀錄) | `活動紀錄｜EVENT` |
+| `/about/` | `關於｜ABOUT` |
 | `/` | none |
 
 ### Requirement: Category page lists its albums
 
-The system SHALL generate a page at `/<category-slug>/` for every category with at least one album. The page SHALL show the category name and, for each album of the category in album order, the cover thumbnail, the title and the year, linking to the album page. The year SHALL be the first four digits of the album date. A category with no albums SHALL have no page.
+The system SHALL generate a page at `/<category-slug>/` for every category with at least one album. The page SHALL show the category label and, for each album of the category in album order, the cover thumbnail, the title and the year, linking to the album page. The year SHALL be the first four digits of the album date. A category with no albums SHALL have no page.
 
 #### Scenario: Visitor opens a category
 
 - **WHEN** a visitor opens `/events/` while the events category holds `2026-10-kyoto` (title `京都の秋`) and `2025-06-street`
-- **THEN** the page shows `活動紀錄`, then `京都の秋` with year `2026` linking to `/kyoto/`, then `street` with year `2025` linking to `/street/`
+- **THEN** the page shows `活動紀錄｜EVENT`, then `京都の秋` with year `2026` linking to `/kyoto/`, then `street` with year `2025` linking to `/street/`
 
 #### Scenario: Empty category
 

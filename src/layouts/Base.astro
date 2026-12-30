@@ -13,8 +13,10 @@ interface Props {
   section?: string;
   /** Show the title alone, without the site name (category pages). */
   titleOnly?: boolean;
+  /** Put the site name and menu in a left sidebar (category and album pages). */
+  sidebar?: boolean;
 }
-const { title, section, titleOnly = false } = Astro.props;
+const { title, section, titleOnly = false, sidebar = false } = Astro.props;
 const profile = loadSiteProfile();
 const [home, ...items] = menuItems(groupByCategory(await loadGallery()), profile, section);
 ---
@@ -24,7 +26,7 @@ const [home, ...items] = menuItems(groupByCategory(await loadGallery()), profile
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? (titleOnly ? title : `${title}｜${profile.name}`) : profile.name}</title>
   </head>
-  <body id="top">
+  <body id="top" class={sidebar ? 'layout-sidebar' : undefined}>
     <header class="site-header">
       <a class="site-title" href={link(...home.segments)}>{home.label}</a>
       <nav class="site-menu" aria-label="分類">

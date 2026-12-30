@@ -33,15 +33,15 @@ export async function getStaticPaths() {
 const props = Astro.props;
 ---
 {props.kind === 'about' ? (
-  <Base title="關於" section="about">
+  <Base title="關於｜ABOUT" section="about" sidebar>
     <AboutPage profile={props.profile} />
   </Base>
 ) : props.kind === 'category' ? (
-  <Base title={props.group.name} section={props.group.slug} titleOnly>
+  <Base title={props.group.label} section={props.group.slug} titleOnly sidebar>
     <CategoryPage group={props.group} />
   </Base>
 ) : (
-  <Base title={props.album.title} section={props.album.category}>
+  <Base title={props.album.title} section={props.album.category} sidebar>
     <AlbumPage album={props.album} others={props.others} />
   </Base>
 )}

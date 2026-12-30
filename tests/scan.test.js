@@ -52,7 +52,7 @@ describe('scanAlbums', () => {
 
   // spectra-scenario: album-library / Explicit cover
   it('builds ordered albums with cover, title and photos', () => {
-    album('2025-06-street', { 'a.jpg': '', 'album.yaml': 'category: 婚禮\n' });
+    album('2025-06-street', { 'a.jpg': '', 'album.yaml': 'category: 婚紗\n' });
     album('2026-10-kyoto', {
       '02.jpg': '',
       '01.jpg': '',
@@ -92,7 +92,7 @@ describe('scanAlbums', () => {
   // spectra-scenario: album-library / Empty album folder
   it('skips an album folder with no photos and warns naming it', () => {
     album('2026-01-empty', { 'notes.txt': 'x' });
-    album('2026-02-full', { '1.jpg': '', 'album.yaml': 'category: 婚禮\n' });
+    album('2026-02-full', { '1.jpg': '', 'album.yaml': 'category: 婚紗\n' });
     const albums = scanAlbums(root, { warn });
     expect(albums.map((a) => a.slug)).toEqual(['full']);
     expect(warnings).toHaveLength(1);
@@ -101,8 +101,8 @@ describe('scanAlbums', () => {
 
   // spectra-scenario: album-library / Duplicate slug
   it('fails on duplicate slugs across folders', () => {
-    album('2025-03-kyoto', { '1.jpg': '', 'album.yaml': 'category: 婚禮\n' });
-    album('2026-10-kyoto', { '1.jpg': '', 'album.yaml': 'category: 婚禮\n' });
+    album('2025-03-kyoto', { '1.jpg': '', 'album.yaml': 'category: 婚紗\n' });
+    album('2026-10-kyoto', { '1.jpg': '', 'album.yaml': 'category: 婚紗\n' });
     expect(() => scanAlbums(root, { warn })).toThrow(AlbumError);
   });
 

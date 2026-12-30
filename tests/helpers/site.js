@@ -18,7 +18,7 @@ export const FIXTURE_CAMERA = {
  * - 2025-06-street: a.jpg 1600×1200, album.yaml with only a category
  * - 2026-11-products: p.jpg 1200×800, 商業拍攝
  * - 2026-01-empty: no photos (skipped with a warning)
- * So 商業拍攝 holds products, 活動紀錄 holds kyoto then street, and 婚禮 holds nothing.
+ * So 商業拍攝 holds products, 活動紀錄 holds kyoto then street, and 婚紗 holds nothing.
  */
 async function writeFixtureAlbums(albumsDir) {
   const kyoto = join(albumsDir, '2026-10-kyoto');

@@ -14,23 +14,23 @@ describe('menuItems', () => {
     const items = menuItems(groups, profile({ about: ['第一段'] }));
     expect(items.map((item) => [item.label, item.segments])).toEqual([
       ['攝影作品集', []],
-      ['商業拍攝', ['commercial']],
-      ['婚禮', ['wedding']],
-      ['關於', ['about']],
+      ['商業拍攝｜WORK', ['commercial']],
+      ['婚紗｜WEDDING', ['wedding']],
+      ['關於｜ABOUT', ['about']],
     ]);
   });
 
   // spectra-scenario: gallery-navigation / No about text
   it('has no 關於 link when the profile has no about text', () => {
     const groups = groupByCategory([{ slug: 'still-life', category: 'commercial' }]);
-    expect(menuItems(groups, profile()).map((item) => item.label)).toEqual(['攝影作品集', '商業拍攝']);
+    expect(menuItems(groups, profile()).map((item) => item.label)).toEqual(['攝影作品集', '商業拍攝｜WORK']);
   });
 
   // spectra-scenario: gallery-navigation / Current page on each kind of page
   // spectra-scenario: gallery-navigation / Current page on each kind of page / current page examples
   it.each([
-    ['events', '活動紀錄'],
-    ['about', '關於'],
+    ['events', '活動紀錄｜EVENT'],
+    ['about', '關於｜ABOUT'],
     [undefined, null],
   ])('with current section %s marks %s', (section, marked) => {
     const groups = groupByCategory([

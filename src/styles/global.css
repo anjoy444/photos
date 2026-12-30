@@ -80,18 +80,18 @@ main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
   text-transform: uppercase;
 }
 
-/* Cover grid: 4 columns of 3:4 covers; title and year appear over a dark layer on hover or focus. */
+/* Cover grid: 3 columns of 5:4 covers; title and year appear over a dark layer on hover or focus. */
 .album-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 10px;
 }
 @media (max-width: 900px) { .album-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) { .album-list { grid-template-columns: minmax(0, 1fr); } }
 .album-card { position: relative; display: block; }
 .album-card img {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 5 / 4;
   object-fit: cover;
   background: var(--surface);
 }
@@ -114,12 +114,31 @@ main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
 .album-year { display: block; padding-top: 12px; font-size: 14px; line-height: 18px; }
 /* Without hover (phones, tablets) the title and year sit below the cover instead. */
 @media (hover: none) {
-  .album-details { position: static; padding: 10px 0 4px; background: none; color: var(--text); opacity: 1; }
-  .album-year { padding-top: 4px; color: var(--muted); }
+  .album-details {
+    position: static;
+    display: block;
+    padding: 12px 0 0;
+    background: none;
+    color: var(--text);
+    text-align: left;
+    opacity: 1;
+  }
+  .album-title { display: inline; font-size: 13px; line-height: 18px; font-weight: 700; }
+  .album-year { display: inline; margin-left: 8px; padding-top: 0; font-size: 13px; color: var(--muted); }
 }
 
-.category-intro { margin-bottom: calc(var(--gap) * 1.5); }
-.category-heading { margin: 0; font-size: 16px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
+/* The left menu already marks the current category, so the heading is for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 .album-photos {
   display: flex;
@@ -162,3 +181,28 @@ html { scroll-behavior: smooth; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: calc(var(--gap) * 1.5) 0 0; padding: 0; list-style: none; }
 .contact-links a { border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color 0.2s; }
 .contact-links a:hover, .contact-links a:focus-visible { border-color: var(--text); }
+
+/* Category and album pages: site name and menu in a fixed left sidebar. */
+@media (min-width: 901px) {
+  .layout-sidebar .site-header {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 72px;
+    padding: 40px 32px 40px 90px;
+    overflow-y: auto;
+  }
+  .layout-sidebar .site-title { text-align: left; font-size: 26px; line-height: 30px; }
+  .layout-sidebar .site-menu { flex-direction: column; gap: 20px; }
+  .layout-sidebar .site-menu a { color: var(--muted); font-size: 14px; line-height: 20px; }
+  .layout-sidebar .site-menu a:hover,
+  .layout-sidebar .site-menu a:focus-visible,
+  .layout-sidebar .site-menu a[aria-current='page'] { color: var(--text); text-decoration: none; }
+  .layout-sidebar main { margin-left: 280px; padding-top: 40px; padding-right: 90px; }
+}

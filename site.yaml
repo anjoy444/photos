@@ -1,3 +1,11 @@
 # 網站上顯示的名稱和自我介紹。改完執行 npm run build 或 npm run deploy。
 # name 一定要寫；其他欄位可以省略，省略的就不會顯示。
 name: YAN CHENG
+about: |
+  YAN CHENG，攝影師。
+
+  拍攝商業、活動紀錄與婚紗。
+
+  合作邀約請透過 Instagram 或 Email 與我聯絡。
+instagram: "@yanvitar"
+email: anjoy444@gmail.com

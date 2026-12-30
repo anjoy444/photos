@@ -1,0 +1,35 @@
+---
+import { loadSiteProfile } from '../lib/site.js';
+
+// Instagram handle and email from site.yaml; shown at the bottom of the home and category pages.
+const profile = loadSiteProfile();
+---
+{(profile.instagram || profile.email) && (
+  <section class="follow-block" aria-label="聯絡方式">
+    {profile.instagram && (
+      <>
+        <p class="follow-label">FOLLOW ME ON INSTAGRAM</p>
+        <a class="follow-handle" href={profile.instagram.url}>{profile.instagram.handle.toUpperCase()}</a>
+      </>
+    )}
+    <div class="follow-icons">
+      {profile.instagram && (
+        <a href={profile.instagram.url} aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+      )}
+      {profile.email && (
+        <a href={`mailto:${profile.email}`} aria-label="Email">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2" />
+            <path d="M3.5 6.5 12 13l8.5-6.5" />
+          </svg>
+        </a>
+      )}
+    </div>
+  </section>
+)}

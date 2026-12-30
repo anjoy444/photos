@@ -1,5 +1,6 @@
 ---
 import AlbumCard from './AlbumCard.astro';
+import FollowBlock from './FollowBlock.astro';
 
 interface Props {
   /** A category group from groupByCategory(), with at least one album. */
@@ -11,3 +12,4 @@ const { group } = Astro.props;
 <div class="album-list">
   {group.albums.map((album) => <AlbumCard album={album} />)}
 </div>
+<FollowBlock />

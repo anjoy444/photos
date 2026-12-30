@@ -21,7 +21,7 @@
 
 ## 4. 擁有者確認
 
-- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.12] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
+- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.14] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
 - [ ] 4.2 [after: 4.1] 擁有者執行 `npm run deploy`。驗證：`https://anjoy444.github.io/photos/` 顯示新的首頁，`https://anjoy444.github.io/photos/commercial/` 和 `https://anjoy444.github.io/photos/still-life/` 都打得開。
 
 ## 5. 外觀
@@ -50,3 +50,5 @@
 - [x] 7.10 [after: 7.9] 依設計文件「首頁的分類入口」那段，src/styles/global.css 的 `.category-name` 改成跟 `.album-details` 一樣的深色遮罩：平常不顯示，滑過去或鍵盤聚焦時蓋上 `#222`、不透明度 0.9 的深色層並以白字置中顯示分類名稱，拿掉底部漸層；沒有滑鼠的裝置把分類名稱放在照片下方。驗證：內容審閱，對照設計文件；tests/site.test.js 既有的首頁入口測試（`.category-name` 文字、連結、圖片）仍然通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁確認。
 - [x] 7.11 [after: 7.10] 依設計文件「字體」一列和「首頁的分類入口」那段，補償 7.9 和 7.10：src/styles/global.css 加回 `--serif`，網站名稱、Portfolio、相簿標題、關於頁標題和追蹤區塊的大字帳號改回襯線字；首頁分類名稱改回一直顯示在照片底部的白字加漸層，滑過去或鍵盤聚焦時整張照片蓋上 `#222`、不透明度 0.9 的深色層，分類名稱留在底部、在深色層之上。驗證：內容審閱，對照設計文件；`grep` 確認這五處用 `var(--serif)`；tests/site.test.js 既有的首頁入口測試仍然通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁確認。
 - [x] 7.12 [after: 7.11] 依擁有者要求，首頁追蹤區塊的 Instagram 和信箱圖示靠近一點：src/styles/global.css 的 `.follow-icons` 間距從 `clamp(56px, 10vw, 140px)` 改成 `clamp(32px, 4vw, 56px)`。驗證：`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁 1440px 寬，兩個圖示的間距約 56px。
+- [x] 7.13 [after: 7.12] 依「Follow block on home and category pages」，把首頁的追蹤區塊抽成 src/components/FollowBlock.astro（class 改成 `follow-block`），首頁和 src/components/CategoryPage.astro 都在最下面使用；相簿頁和關於頁不放。驗證：tests/site.test.js 檢查首頁和 `/events/` 的追蹤區塊文字、連結順序和 `aria-label`，`/kyoto/` 和 `/about/` 沒有追蹤區塊，只有名稱的 `site.yaml` 時首頁和分類頁都沒有，先失敗再通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截 `/events/` 確認。
+- [x] 7.14 [after: 7.13] 依擁有者要求，追蹤區塊整體縮小（首頁和分類頁共用）：小字 14px 改 12px、大字帳號 `clamp(28px, 4vw, 44px)` 改 `clamp(22px, 2.6vw, 30px)`、圖示 30px 改 24px、圖示間距 `clamp(32px, 4vw, 56px)` 改 `clamp(24px, 3vw, 40px)`，區塊上方和圖示上方的留白也依比例縮小。驗證：`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁和 `/events/` 確認。

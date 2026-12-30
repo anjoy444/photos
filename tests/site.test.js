@@ -134,7 +134,7 @@ describe('site menu', () => {
     const home = parse(readPage(site.dist, ''));
     expect(home.querySelectorAll('a').map((a) => a.getAttribute('href'))).not.toContain('/about/');
     const main = home.querySelector('main');
-    expect(main.childNodes.filter((n) => n.nodeType === 1).pop().classList.contains('home-follow')).toBe(true);
+    expect(main.childNodes.filter((n) => n.nodeType === 1).pop().classList.contains('follow-block')).toBe(true);
   });
 
   // spectra-scenario: gallery-navigation / Current page on each kind of page
@@ -152,9 +152,11 @@ describe('site menu', () => {
   });
 
   // spectra-scenario: gallery-navigation / Follow block with Instagram and email
-  it('shows the follow block with the handle and icon links above 關於 on the home page', () => {
-    const home = parse(readPage(site.dist, ''));
-    const block = home.querySelector('.home-follow');
+  it.each([[''], ['events']])('shows the follow block with the handle and icon links at the bottom of /%s/', (path) => {
+    const page = parse(readPage(site.dist, path));
+    const main = page.querySelector('main');
+    const block = main.childNodes.filter((n) => n.nodeType === 1).pop();
+    expect(block.classList.contains('follow-block')).toBe(true);
     expect(block.querySelector('.follow-label').text.trim()).toBe('FOLLOW ME ON INSTAGRAM');
     const links = block.querySelectorAll('a').map((a) => [
       a.text.trim(),
@@ -167,6 +169,10 @@ describe('site menu', () => {
       ['', 'Email', 'mailto:me@example.com'],
     ]);
     expect(block.querySelectorAll('a svg')).toHaveLength(2);
+  });
+
+  it.each([['kyoto'], ['about']])('shows no follow block on /%s/', (path) => {
+    expect(parse(readPage(site.dist, path)).querySelector('.follow-block')).toBeNull();
   });
 
   it('labels the about page 關於｜ABOUT in its heading and browser title', () => {
@@ -388,8 +394,9 @@ describe('site built with the project configuration', () => {
   });
 
   // spectra-scenario: gallery-navigation / No contact details
-  it('shows no follow block on the home page', () => {
-    expect(parse(readPage(own.dist, '')).querySelector('.home-follow')).toBeNull();
+  it('shows no follow block on the home page or a category page', () => {
+    expect(parse(readPage(own.dist, '')).querySelector('.follow-block')).toBeNull();
+    expect(parse(readPage(own.dist, 'events')).querySelector('.follow-block')).toBeNull();
   });
 
   // spectra-scenario: site-profile / Name only

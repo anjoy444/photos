@@ -60,7 +60,7 @@ main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
-.follow-icons { display: flex; justify-content: center; gap: clamp(56px, 10vw, 140px); margin-top: clamp(48px, 6vw, 80px); }
+.follow-icons { display: flex; justify-content: center; gap: clamp(32px, 4vw, 56px); margin-top: clamp(48px, 6vw, 80px); }
 .follow-icons a { display: block; padding: 6px; color: var(--text); transition: opacity 0.2s; }
 .follow-icons svg { display: block; }
 .follow-handle:hover, .follow-icons a:hover, .follow-handle:focus-visible, .follow-icons a:focus-visible { opacity: 0.6; }

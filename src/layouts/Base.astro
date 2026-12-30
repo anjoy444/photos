@@ -15,8 +15,10 @@ interface Props {
   titleOnly?: boolean;
   /** Put the site name and menu in a left sidebar (category and album pages). */
   sidebar?: boolean;
+  /** Show the category and about links (every page but the home page). */
+  menu?: boolean;
 }
-const { title, section, titleOnly = false, sidebar = false } = Astro.props;
+const { title, section, titleOnly = false, sidebar = false, menu = true } = Astro.props;
 const profile = loadSiteProfile();
 const [home, ...items] = menuItems(groupByCategory(await loadGallery()), profile, section);
 ---
@@ -29,11 +31,13 @@ const [home, ...items] = menuItems(groupByCategory(await loadGallery()), profile
   <body id="top" class={sidebar ? 'layout-sidebar' : undefined}>
     <header class="site-header">
       <a class="site-title" href={link(...home.segments)}>{home.label}</a>
-      <nav class="site-menu" aria-label="分類">
-        {items.map((item) => (
-          <a href={link(...item.segments)} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
-        ))}
-      </nav>
+      {menu && (
+        <nav class="site-menu" aria-label="分類">
+          {items.map((item) => (
+            <a href={link(...item.segments)} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+      )}
     </header>
     <main>
       <slot />

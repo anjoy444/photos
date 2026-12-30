@@ -6,7 +6,6 @@
   --muted: #999;
   --line: #e6e6e6;
   --gap: clamp(12px, 2vw, 24px);
-  --serif: 'Times New Roman', Times, 'Songti TC', 'Noto Serif TC', serif;
   --sans: 'Helvetica Neue', Helvetica, Arial, 'PingFang TC', 'Noto Sans TC', sans-serif;
   color-scheme: light;
   font-family: var(--sans);
@@ -27,7 +26,6 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .site-title {
   grid-area: title;
-  font-family: var(--serif);
   font-size: 30px;
   line-height: 32px;
   font-weight: 700;
@@ -46,8 +44,23 @@ img { display: block; max-width: 100%; height: auto; }
 main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
 
 .home-intro { margin-bottom: calc(var(--gap) * 2); text-align: center; }
-.home-heading { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 42px; font-weight: 400; }
+.home-heading { margin: 0; font-size: 34px; line-height: 42px; font-weight: 400; }
 .home-tagline { margin: 10px 0 0; color: var(--muted); }
+.home-follow { margin-top: clamp(64px, 9vw, 120px); text-align: center; }
+.follow-label { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: 0.3em; }
+.follow-handle {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.follow-icons { display: flex; justify-content: center; gap: clamp(56px, 10vw, 140px); margin-top: clamp(48px, 6vw, 80px); }
+.follow-icons a { display: block; padding: 6px; color: var(--text); transition: opacity 0.2s; }
+.follow-icons svg { display: block; }
+.follow-handle:hover, .follow-icons a:hover, .follow-handle:focus-visible, .follow-icons a:focus-visible { opacity: 0.6; }
 
 .category-entrances {
   display: grid;
@@ -62,22 +75,36 @@ main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
   aspect-ratio: 3 / 4;
   object-fit: cover;
   background: var(--surface);
-  transition: transform 0.4s, opacity 0.2s;
 }
-.category-entrance:hover img, .category-entrance:focus-visible img { transform: scale(1.03); }
 .category-name {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 64px 20px 20px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.45));
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8%;
+  background: rgba(34, 34, 34, 0.9);
   color: #fff;
   font-size: 17px;
   line-height: 22px;
   letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.category-entrance:hover .category-name, .category-entrance:focus-visible .category-name { opacity: 1; }
+/* Without hover (phones, tablets) the category name sits below the photo instead. */
+@media (hover: none) {
+  .category-name {
+    position: static;
+    display: block;
+    padding: 12px 0 0;
+    background: none;
+    color: var(--text);
+    font-size: 15px;
+    opacity: 1;
+  }
 }
 
 /* Cover grid: 3 columns of 5:4 covers; title and year appear over a dark layer on hover or focus. */
@@ -173,10 +200,10 @@ main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
 html { scroll-behavior: smooth; }
 
 .album-intro { max-width: 46rem; margin-bottom: calc(var(--gap) * 1.5); }
-.album-heading { margin: 0; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 400; }
+.album-heading { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 400; }
 .album-description { margin: 12px 0 0; color: var(--muted); line-height: 1.8; white-space: pre-line; }
 .about { max-width: 40rem; }
-.about-heading { margin: 0 0 var(--gap); font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 400; }
+.about-heading { margin: 0 0 var(--gap); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 400; }
 .about-text p { margin: 0 0 1.2em; line-height: 1.9; white-space: pre-line; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: calc(var(--gap) * 1.5) 0 0; padding: 0; list-style: none; }
 .contact-links a { border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color 0.2s; }

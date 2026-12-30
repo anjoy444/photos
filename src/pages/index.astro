@@ -11,7 +11,7 @@ const entrances = groupByCategory(await loadGallery())
   .filter((group) => group.albums.length > 0)
   .map((group) => ({ ...group, cover: group.albums[0].cover.viewer }));
 ---
-<Base>
+<Base menu={false}>
   <section class="home-intro">
     <h1 class="home-heading">Portfolio</h1>
     {profile.tagline && <p class="home-tagline">{profile.tagline}</p>}
@@ -30,4 +30,33 @@ const entrances = groupByCategory(await loadGallery())
       </a>
     ))}
   </div>
+  {(profile.instagram || profile.email) && (
+    <section class="home-follow" aria-label="聯絡方式">
+      {profile.instagram && (
+        <>
+          <p class="follow-label">FOLLOW ME ON INSTAGRAM</p>
+          <a class="follow-handle" href={profile.instagram.url}>{profile.instagram.handle.toUpperCase()}</a>
+        </>
+      )}
+      <div class="follow-icons">
+        {profile.instagram && (
+          <a href={profile.instagram.url} aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+        )}
+        {profile.email && (
+          <a href={`mailto:${profile.email}`} aria-label="Email">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <rect x="2.5" y="5" width="19" height="14" rx="2" />
+              <path d="M3.5 6.5 12 13l8.5-6.5" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </section>
+  )}
 </Base>

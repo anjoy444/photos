@@ -118,15 +118,23 @@ describe('site menu', () => {
       .map((a) => [a.text.trim(), a.getAttribute('href')]);
 
   // spectra-scenario: gallery-navigation / Menu contents
-  it('shows the name, the categories with albums and 關於 on every page', () => {
+  it('shows the name, the categories with albums and 關於 on every page but the home page', () => {
     const expected = [
       ['測試攝影', '/'],
       ['商業拍攝｜WORK', '/commercial/'],
       ['活動紀錄｜EVENT', '/events/'],
       ['關於｜ABOUT', '/about/'],
     ];
-    expect(menu(site.dist, '')).toEqual(expected);
-    expect(menu(site.dist, 'kyoto')).toEqual(expected);
+    for (const path of ['events', 'kyoto', 'about']) expect(menu(site.dist, path)).toEqual(expected);
+  });
+
+  // spectra-scenario: gallery-navigation / Home page has no menu
+  it('shows only the name at the top of the home page and no link to the about page', () => {
+    expect(menu(site.dist, '')).toEqual([['測試攝影', '/']]);
+    const home = parse(readPage(site.dist, ''));
+    expect(home.querySelectorAll('a').map((a) => a.getAttribute('href'))).not.toContain('/about/');
+    const main = home.querySelector('main');
+    expect(main.childNodes.filter((n) => n.nodeType === 1).pop().classList.contains('home-follow')).toBe(true);
   });
 
   // spectra-scenario: gallery-navigation / Current page on each kind of page
@@ -141,6 +149,24 @@ describe('site menu', () => {
       .querySelectorAll('.site-header a[aria-current="page"]')
       .map((a) => a.text.trim());
     expect(current).toEqual(marked);
+  });
+
+  // spectra-scenario: gallery-navigation / Follow block with Instagram and email
+  it('shows the follow block with the handle and icon links above 關於 on the home page', () => {
+    const home = parse(readPage(site.dist, ''));
+    const block = home.querySelector('.home-follow');
+    expect(block.querySelector('.follow-label').text.trim()).toBe('FOLLOW ME ON INSTAGRAM');
+    const links = block.querySelectorAll('a').map((a) => [
+      a.text.trim(),
+      a.getAttribute('aria-label') ?? null,
+      a.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      ['TEST.PHOTO', null, 'https://www.instagram.com/test.photo/'],
+      ['', 'Instagram', 'https://www.instagram.com/test.photo/'],
+      ['', 'Email', 'mailto:me@example.com'],
+    ]);
+    expect(block.querySelectorAll('a svg')).toHaveLength(2);
   });
 
   it('labels the about page 關於｜ABOUT in its heading and browser title', () => {
@@ -278,7 +304,7 @@ describe('about page', () => {
   it('shows the about paragraphs, the Instagram link and the email link', () => {
     const page = parse(readPage(site.dist, 'about'));
     expect(page.querySelectorAll('.about-text p').map((p) => p.text.trim())).toEqual(['第一段', '第二段']);
-    expect(page.querySelector('a.contact-instagram').getAttribute('href')).toBe('https://www.instagram.com/huivisual/');
+    expect(page.querySelector('a.contact-instagram').getAttribute('href')).toBe('https://www.instagram.com/test.photo/');
     expect(page.querySelector('a.contact-email').getAttribute('href')).toBe('mailto:me@example.com');
   });
 });
@@ -301,7 +327,7 @@ describe('site built under a sub-path', () => {
     expect(home.querySelector('.site-header a').getAttribute('href')).toBe('/portfolio/');
     const events = parse(readPage(sub.dist, 'events'));
     expect(events.querySelectorAll('a.album-card').map((a) => a.getAttribute('href'))[0]).toBe('/portfolio/kyoto/');
-    expect(home.querySelectorAll('.site-menu a').map((a) => a.getAttribute('href'))).toEqual([
+    expect(events.querySelectorAll('.site-menu a').map((a) => a.getAttribute('href'))).toEqual([
       '/portfolio/commercial/',
       '/portfolio/events/',
       '/portfolio/about/',
@@ -357,8 +383,13 @@ describe('site built with the project configuration', () => {
   it('builds no about page and shows no 關於 link', () => {
     expect(own.status, own.output).toBe(0);
     expect(existsSync(join(own.dist, 'about'))).toBe(false);
-    const labels = parse(readPage(own.dist, '')).querySelectorAll('.site-header a').map((a) => a.text.trim());
+    const labels = parse(readPage(own.dist, 'events')).querySelectorAll('.site-header a').map((a) => a.text.trim());
     expect(labels).toEqual(['測試攝影', '商業拍攝｜WORK', '活動紀錄｜EVENT']);
+  });
+
+  // spectra-scenario: gallery-navigation / No contact details
+  it('shows no follow block on the home page', () => {
+    expect(parse(readPage(own.dist, '')).querySelector('.home-follow')).toBeNull();
   });
 
   // spectra-scenario: site-profile / Name only

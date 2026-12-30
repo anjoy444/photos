@@ -41,5 +41,5 @@ The system SHALL accept the `instagram` value with or without a leading `@` and 
 
 | `instagram` value | Link target |
 | ----------------- | ----------- |
-| `huivisual` | `https://www.instagram.com/huivisual/` |
-| `@huivisual` | `https://www.instagram.com/huivisual/` |
+| `test.photo` | `https://www.instagram.com/test.photo/` |
+| `@test.photo` | `https://www.instagram.com/test.photo/` |

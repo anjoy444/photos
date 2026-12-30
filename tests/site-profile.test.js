@@ -56,11 +56,11 @@ describe('Instagram handle', () => {
   // spectra-scenario: site-profile / Handle with and without @
   // spectra-scenario: site-profile / Handle with and without @ / handle forms
   it.each([
-    ['huivisual', 'https://www.instagram.com/huivisual/'],
-    ['@huivisual', 'https://www.instagram.com/huivisual/'],
+    ['test.photo', 'https://www.instagram.com/test.photo/'],
+    ['@test.photo', 'https://www.instagram.com/test.photo/'],
   ])('links %s to %s', (value, url) => {
     expect(parseSiteProfile(`name: Hui\ninstagram: "${value}"\n`).instagram).toEqual({
-      handle: 'huivisual',
+      handle: 'test.photo',
       url,
     });
   });

@@ -55,23 +55,42 @@ All internal links SHALL be built from the configured site base path, so the sit
 
 ## ADDED Requirements
 
-### Requirement: Site menu on every page
+### Requirement: Site menu on inner pages
 
-Every page SHALL show a menu with the site name linking to `/`, then a link labelled with the category label to each category page for categories that have at least one album, in category order, then `關於｜ABOUT` linking to `/about/` when the site profile has about text.
+Every page except the home page SHALL show a menu with the site name linking to `/`, then a link labelled with the category label to each category page for categories that have at least one album, in category order, then `關於｜ABOUT` linking to `/about/` when the site profile has about text. The home page SHALL show only the site name linking to `/` at the top and SHALL show no `關於｜ABOUT` link anywhere; visitors reach the about page from the menu on the other pages.
 
 #### Scenario: Menu contents
 
 - **WHEN** the commercial and wedding categories have albums and `site.yaml` has `about`
-- **THEN** the menu shows the site name, `商業拍攝｜WORK`, `婚紗｜WEDDING` and `關於｜ABOUT`, in that order
+- **THEN** the menu on a category page shows the site name, `商業拍攝｜WORK`, `婚紗｜WEDDING` and `關於｜ABOUT`, in that order
+
+#### Scenario: Home page has no menu
+
+- **WHEN** a visitor opens the home page and `site.yaml` has `about`
+- **THEN** the top of the page shows only the site name, and no link on the page goes to `/about/`
 
 #### Scenario: No about text
 
 - **WHEN** `site.yaml` has no `about`
-- **THEN** the menu shows no `關於｜ABOUT` link
+- **THEN** no page shows a `關於｜ABOUT` link
+
+### Requirement: Home page follow block
+
+When the site profile has an Instagram handle or an email, the home page SHALL show a follow block below the category entrances, as the last part of the page. When the profile has an Instagram handle, the block SHALL show the text `FOLLOW ME ON INSTAGRAM` and then the handle without `@` in uppercase, linking to the Instagram profile URL. Below that the block SHALL show an icon link to the Instagram profile URL when the handle is present and an icon link to `mailto:<email>` when the email is present, Instagram first. Each icon link SHALL have an accessible name: `Instagram` and `Email`. When the profile has neither, the home page SHALL show no follow block.
+
+#### Scenario: Follow block with Instagram and email
+
+- **WHEN** `site.yaml` has `instagram: "@test.photo"` and `email: me@example.com`
+- **THEN** the home page shows `FOLLOW ME ON INSTAGRAM`, then `TEST.PHOTO` linking to `https://www.instagram.com/test.photo/`, then an icon link named `Instagram` to `https://www.instagram.com/test.photo/` and an icon link named `Email` to `mailto:me@example.com`, in that order
+
+#### Scenario: No contact details
+
+- **WHEN** `site.yaml` has neither `instagram` nor `email`
+- **THEN** the home page shows no follow block
 
 ### Requirement: Menu marks the current page
 
-The menu link for the current page SHALL carry `aria-current="page"`, and no other menu link SHALL carry it. On a category page the current link SHALL be that category; on an album page it SHALL be the album's category; on the about page it SHALL be `關於｜ABOUT`. On the home page no menu link SHALL be marked.
+The menu link for the current page SHALL carry `aria-current="page"`, and no other menu link SHALL carry it. On a category page the current link SHALL be that category; on an album page it SHALL be the album's category; on the about page it SHALL be `關於｜ABOUT`. The home page has no menu, so no link on it SHALL be marked.
 
 #### Scenario: Current page on each kind of page
 
@@ -107,8 +126,8 @@ The system SHALL generate a page at `/about/` only when the site profile has abo
 
 #### Scenario: Full profile
 
-- **WHEN** `site.yaml` has `about: "第一段\n\n第二段"`, `instagram: "@huivisual"` and `email: me@example.com`
-- **THEN** `/about/` shows two paragraphs, a link to `https://www.instagram.com/huivisual/` and a link to `mailto:me@example.com`
+- **WHEN** `site.yaml` has `about: "第一段\n\n第二段"`, `instagram: "@test.photo"` and `email: me@example.com`
+- **THEN** `/about/` shows two paragraphs, a link to `https://www.instagram.com/test.photo/` and a link to `mailto:me@example.com`
 
 #### Scenario: No about text
 

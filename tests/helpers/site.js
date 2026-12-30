@@ -43,7 +43,7 @@ export const FIXTURE_SITE = {
     'name: 測試攝影',
     'tagline: 台北攝影師',
     'about: "第一段\\n\\n第二段"',
-    'instagram: "@huivisual"',
+    'instagram: "@test.photo"',
     'email: me@example.com',
     '',
   ].join('\n'),

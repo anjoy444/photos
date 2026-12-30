@@ -21,7 +21,7 @@
 
 ## 4. 擁有者確認
 
-- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.6] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
+- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.10] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
 - [ ] 4.2 [after: 4.1] 擁有者執行 `npm run deploy`。驗證：`https://anjoy444.github.io/photos/` 顯示新的首頁，`https://anjoy444.github.io/photos/commercial/` 和 `https://anjoy444.github.io/photos/still-life/` 都打得開。
 
 ## 5. 外觀
@@ -44,3 +44,7 @@
 - [x] 7.4 [after: 7.3] 依「分類頁和相簿頁用左欄版面」，分類頁右側的分類標題（`.category-heading`）改成畫面上不顯示、螢幕閱讀器讀得到，作品格子從右側最上方開始。驗證：用無頭 Chrome 截 `/photos/events/` 的 1440px 寬畫面，右側沒有分類標題；tests/site.test.js 的「Visitor opens a category」測試仍然讀得到 `.category-heading` 的分類名稱；`npm test` 通過。
 - [x] 7.5 [after: 7.4] 依「分類頁和相簿頁用左欄版面」更新後的切換規則，關於頁也加上 `layout-sidebar`；首頁仍然不加。擁有者的 `site.yaml` 加上 `about` 自我介紹（三段），讓關於頁和選單的「關於」出現。驗證：tests/site.test.js 的版面測試改成 `/about/` 有 `layout-sidebar`、`/` 沒有；`npm test` 通過；`npm run build` 產生 `dist/about/index.html`，內容有三段自我介紹、連到 `https://www.instagram.com/yanvitar/` 和 `mailto:anjoy444@gmail.com` 的連結。
 - [x] 7.6 [after: 7.5] 依「Site menu on every page」和「Menu marks the current page」，選單的關於連結改名為 `關於｜ABOUT`，關於頁標題（`.about-heading`）和瀏覽器分頁標題也改成 `關於｜ABOUT`；網址仍是 `/about/`。驗證：tests/menu.test.js 和 tests/site.test.js 的選單與目前頁面測試改成預期 `關於｜ABOUT`，先失敗再通過；`npm test` 和 `npm run build` 通過。
+- [x] 7.7 [after: 7.6] 依「Site menu on inner pages」，首頁上方只顯示網站名稱、不顯示分類和關於連結；`site.yaml` 有 `about` 時，首頁的分類入口下方顯示「關於｜ABOUT」連到 `/about/`，置中；其他頁面的選單不變。驗證：tests/site.test.js 檢查首頁 `.site-header` 只有名稱一個連結、最後一個連結是 `關於｜ABOUT`、沒有 `about` 時首頁和其他頁都沒有這個連結、子路徑部署時首頁的關於連結是 `/portfolio/about/`，先失敗再通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁確認。
+- [x] 7.8 [after: 7.7] 依「Home page follow block」，在首頁分類入口下方、「關於｜ABOUT」上方加上追蹤區塊：`FOLLOW ME ON INSTAGRAM`、全大寫的帳號連結、Instagram 和信箱兩個 SVG 圖示連結（各有 `aria-label`）；樣式依設計文件的描述，置中。驗證：tests/site.test.js 檢查完整 `site.yaml` 時區塊的文字、連結順序和 `aria-label`，只有名稱時沒有區塊，先失敗再通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁確認。另外把測試資料的 Instagram 帳號從參考網站的帳號換成 `test.photo`。
+- [x] 7.9 [after: 7.8] 依更新後的「Site menu on inner pages」，拿掉 7.7 加在首頁最下面的「關於｜ABOUT」連結，首頁不再有任何連到 `/about/` 的連結；並依設計文件「字體」一列，src/styles/global.css 全站改用無襯線字，移除 `--serif`。驗證：tests/site.test.js 的「Home page has no menu」測試改成首頁沒有連到 `/about/` 的連結、追蹤區塊是頁面最後一段，子路徑部署測試不再檢查首頁的關於連結，先失敗再通過；`npm test` 和 `npm run build` 通過；`grep` 確認 global.css 沒有 `--serif`；無頭 Chrome 截首頁和分類頁確認。
+- [x] 7.10 [after: 7.9] 依設計文件「首頁的分類入口」那段，src/styles/global.css 的 `.category-name` 改成跟 `.album-details` 一樣的深色遮罩：平常不顯示，滑過去或鍵盤聚焦時蓋上 `#222`、不透明度 0.9 的深色層並以白字置中顯示分類名稱，拿掉底部漸層；沒有滑鼠的裝置把分類名稱放在照片下方。驗證：內容審閱，對照設計文件；tests/site.test.js 既有的首頁入口測試（`.category-name` 文字、連結、圖片）仍然通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁確認。

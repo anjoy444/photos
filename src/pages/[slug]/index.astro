@@ -1,0 +1,47 @@
+---
+/**
+ * Category pages (/<category-slug>/), album pages (/<album-slug>/) and the
+ * about page (/about/, only when site.yaml has about text) share one route,
+ * so pages at this level can never silently claim the same URL: album slugs
+ * equal to a category slug or `about` already fail the build.
+ */
+import Base from '../../layouts/Base.astro';
+import CategoryPage from '../../components/CategoryPage.astro';
+import AlbumPage from '../../components/AlbumPage.astro';
+import AboutPage from '../../components/AboutPage.astro';
+import { loadGallery } from '../../lib/gallery.js';
+import { groupByCategory, otherAlbums } from '../../lib/categories.js';
+import { loadSiteProfile } from '../../lib/site.js';
+
+export async function getStaticPaths() {
+  const groups = groupByCategory(await loadGallery()).filter((group) => group.albums.length > 0);
+  const categoryPages = groups.map((group) => ({
+    params: { slug: group.slug },
+    props: { kind: 'category', group },
+  }));
+  const albumPages = groups.flatMap((group) =>
+    group.albums.map((album) => ({
+      params: { slug: album.slug },
+      props: { kind: 'album', album, others: otherAlbums(group.albums, album) },
+    })),
+  );
+  const profile = loadSiteProfile();
+  const aboutPages = profile.about ? [{ params: { slug: 'about' }, props: { kind: 'about', profile } }] : [];
+  return [...categoryPages, ...albumPages, ...aboutPages];
+}
+
+const props = Astro.props;
+---
+{props.kind === 'about' ? (
+  <Base title="關於" section="about">
+    <AboutPage profile={props.profile} />
+  </Base>
+) : props.kind === 'category' ? (
+  <Base title={props.group.name} section={props.group.slug} titleOnly>
+    <CategoryPage group={props.group} />
+  </Base>
+) : (
+  <Base title={props.album.title} section={props.album.category}>
+    <AlbumPage album={props.album} others={props.others} />
+  </Base>
+)}

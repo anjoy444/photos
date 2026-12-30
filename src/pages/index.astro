@@ -1,24 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
 import { loadGallery } from '../lib/gallery.js';
+import { groupByCategory } from '../lib/categories.js';
+import { loadSiteProfile } from '../lib/site.js';
 import { link } from '../lib/paths.js';
 
-const albums = await loadGallery();
+const profile = loadSiteProfile();
+// Albums are ordered newest first, so each category's first album is its newest.
+const entrances = groupByCategory(await loadGallery())
+  .filter((group) => group.albums.length > 0)
+  .map((group) => ({ ...group, cover: group.albums[0].cover.viewer }));
 ---
-<Base title="攝影作品集">
-  <div class="album-list">
-    {albums.map((album) => (
-      <a class="album-card" href={link(album.slug)}>
+<Base>
+  <section class="home-intro">
+    <h1 class="home-name">{profile.name}</h1>
+    {profile.tagline && <p class="home-tagline">{profile.tagline}</p>}
+  </section>
+  <div class="category-entrances">
+    {entrances.map((entrance) => (
+      <a class="category-entrance" href={link(entrance.slug)}>
         <img
-          src={album.cover.thumb.src}
-          width={album.cover.thumb.width}
-          height={album.cover.thumb.height}
+          src={entrance.cover.src}
+          width={entrance.cover.width}
+          height={entrance.cover.height}
           alt=""
-          loading="lazy"
           decoding="async"
         />
-        <span class="album-title">{album.title}</span>
-        <span class="album-date">{album.date}</span>
+        <span class="category-name">{entrance.name}</span>
       </a>
     ))}
   </div>

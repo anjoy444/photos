@@ -32,6 +32,23 @@ describe('parseAlbumFolderName', () => {
   );
 });
 
+describe('reserved album slugs', () => {
+  // spectra-scenario: album-library / Album slug collides with a page
+  // spectra-scenario: album-library / Album slug collides with a page / reserved slugs
+  it.each(['2026-05-wedding', '2026-05-About', '2026-05-commercial', '2026-05-EVENTS'])(
+    'fails naming the folder %s',
+    (name) => {
+      expect(() => parseAlbumFolderName(name)).toThrow(AlbumError);
+      expect(() => parseAlbumFolderName(name)).toThrow(`albums/${name}`);
+    },
+  );
+
+  // spectra-scenario: album-library / Album slug collides with a page / reserved slugs
+  it('accepts a slug that only starts with a reserved word', () => {
+    expect(parseAlbumFolderName('2026-05-wedding-lin')).toEqual({ slug: 'wedding-lin', date: '2026-05' });
+  });
+});
+
 describe('assertUniqueSlugs', () => {
   // spectra-scenario: album-library / Duplicate slug
   it('fails naming both folders when two folders share a slug', () => {
@@ -95,31 +112,28 @@ describe('sortAlbums', () => {
 });
 
 describe('parseAlbumMeta', () => {
-  const ctx = { slug: 'kyoto', file: 'albums/2026-10-kyoto/album.yaml' };
+  const ctx = { slug: 'kyoto', file: 'albums/2026-10-kyoto/album.yaml', folder: '2026-10-kyoto' };
+  const ACCEPTED = ['商業拍攝', '活動紀錄', '婚禮'];
 
   // spectra-scenario: album-library / Title fallback
-  it('falls back to the slug with no description when there is no file', () => {
-    expect(parseAlbumMeta(null, ctx)).toEqual({ title: 'kyoto' });
+  it('falls back to the slug with no description when only the category is given', () => {
+    expect(parseAlbumMeta('category: 婚禮\n', ctx)).toEqual({ title: 'kyoto', category: 'wedding' });
   });
 
   // spectra-scenario: album-library / Title fallback
   it('falls back to the slug when the file has no title', () => {
-    expect(parseAlbumMeta('description: 只有說明\n', ctx)).toEqual({
+    expect(parseAlbumMeta('description: 只有說明\ncategory: 商業拍攝\n', ctx)).toEqual({
       title: 'kyoto',
       description: '只有說明',
+      category: 'commercial',
     });
-  });
-
-  it('treats an empty file as having no keys', () => {
-    expect(parseAlbumMeta('', ctx)).toEqual({ title: 'kyoto' });
   });
 
   // spectra-scenario: album-library / Title and description given
-  it('uses title and description from the file', () => {
-    expect(parseAlbumMeta('title: 京都の秋\ndescription: 三天兩夜的紅葉\n', ctx)).toEqual({
-      title: '京都の秋',
-      description: '三天兩夜的紅葉',
-    });
+  it('uses title, description and category from the file', () => {
+    expect(
+      parseAlbumMeta('title: 京都の秋\ndescription: 三天兩夜的紅葉\ncategory: 活動紀錄\n', ctx),
+    ).toEqual({ title: '京都の秋', description: '三天兩夜的紅葉', category: 'events' });
   });
 
   // spectra-scenario: album-library / Invalid album.yaml
@@ -134,12 +148,35 @@ describe('parseAlbumMeta', () => {
   });
 
   it('fails naming the file when title is not text', () => {
-    expect(() => parseAlbumMeta('title:\n  a: 1\n', ctx)).toThrow(ctx.file);
+    expect(() => parseAlbumMeta('title:\n  a: 1\ncategory: 婚禮\n', ctx)).toThrow(ctx.file);
   });
-});
 
-describe('parseAlbumMeta comment-only file', () => {
-  it('treats a comment-only file as having no keys', () => {
-    expect(parseAlbumMeta('# 之後再寫\n', { slug: 'kyoto', file: 'x' })).toEqual({ title: 'kyoto' });
+  it('fails naming the file when category is not text', () => {
+    expect(() => parseAlbumMeta('category:\n  - 婚禮\n', ctx)).toThrow(ctx.file);
+  });
+
+  // spectra-scenario: album-library / Missing or unknown category
+  // spectra-scenario: album-library / Missing or unknown category / category validation
+  it.each([
+    ['no album.yaml', null, 'albums/2026-10-kyoto'],
+    ['title only', 'title: 靜物\n', ctx.file],
+    ['unknown category', 'category: 人像\n', ctx.file],
+    ['empty file', '', ctx.file],
+    ['comment-only file', '# 之後再寫\n', ctx.file],
+  ])('fails with %s, naming the folder or file and listing the accepted values', (_label, text, named) => {
+    let error;
+    try {
+      parseAlbumMeta(text, ctx);
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(AlbumError);
+    expect(error.message).toContain(named);
+    for (const value of ACCEPTED) expect(error.message).toContain(value);
+  });
+
+  // spectra-scenario: album-library / Missing or unknown category / category validation
+  it('trims whitespace around the category value', () => {
+    expect(parseAlbumMeta('category: " 商業拍攝 "\n', ctx).category).toBe('commercial');
   });
 });

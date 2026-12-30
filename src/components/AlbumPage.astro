@@ -1,0 +1,35 @@
+---
+import AlbumCard from './AlbumCard.astro';
+
+interface Props {
+  album: any;
+  /** Other albums of the same category, from otherAlbums(). */
+  others: any[];
+}
+const { album, others } = Astro.props;
+---
+<section class="album-intro">
+  <h1 class="album-heading">{album.title}</h1>
+  {album.description && <p class="album-description">{album.description}</p>}
+</section>
+<div class="album-photos">
+  {album.photos.map((photo, index) => (
+    <img
+      src={photo.viewer.src}
+      width={photo.viewer.width}
+      height={photo.viewer.height}
+      alt={`${album.title} 第 ${index + 1} 張`}
+      loading={index === 0 ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ))}
+</div>
+{others.length > 0 && (
+  <section class="other-albums">
+    <h2 class="other-albums-heading">其他作品</h2>
+    <div class="album-list">
+      {others.map((other) => <AlbumCard album={other} />)}
+    </div>
+  </section>
+)}
+<p class="back-to-top-wrap"><a class="back-to-top" href="#top">回到頂端</a></p>

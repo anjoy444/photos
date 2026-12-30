@@ -1,0 +1,22 @@
+---
+import { link } from '../lib/paths.js';
+
+interface Props {
+  album: { slug: string; title: string; date: string; cover: { thumb: { src: string; width: number; height: number } } };
+}
+const { album } = Astro.props;
+---
+<a class="album-card" href={link(album.slug)}>
+  <img
+    src={album.cover.thumb.src}
+    width={album.cover.thumb.width}
+    height={album.cover.thumb.height}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+  <span class="album-details">
+    <span class="album-title">{album.title}</span>
+    <span class="album-year">{album.date.slice(0, 4)}</span>
+  </span>
+</a>

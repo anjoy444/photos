@@ -1,33 +1,40 @@
 ---
 import '../styles/global.css';
 import { link } from '../lib/paths.js';
+import { loadGallery } from '../lib/gallery.js';
+import { groupByCategory } from '../lib/categories.js';
+import { loadSiteProfile } from '../lib/site.js';
+import { menuItems } from '../lib/menu.js';
 
 interface Props {
-  title: string;
-  /** Hide the site header, for the full-screen viewer. */
-  bare?: boolean;
+  /** Page title; the home page passes no title and shows the site name alone. */
+  title?: string;
+  /** Menu section to mark as the current page: a category slug or 'about'. */
+  section?: string;
+  /** Show the title alone, without the site name (category pages). */
+  titleOnly?: boolean;
 }
-const { title, bare = false } = Astro.props;
-const siteName = '攝影作品集';
+const { title, section, titleOnly = false } = Astro.props;
+const profile = loadSiteProfile();
+const [home, ...items] = menuItems(groupByCategory(await loadGallery()), profile, section);
 ---
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === siteName ? siteName : `${title}｜${siteName}`}</title>
+    <title>{title ? (titleOnly ? title : `${title}｜${profile.name}`) : profile.name}</title>
   </head>
-  <body class={bare ? 'bare' : undefined}>
-    {bare ? (
+  <body id="top">
+    <header class="site-header">
+      <a class="site-title" href={link(...home.segments)}>{home.label}</a>
+      <nav class="site-menu" aria-label="分類">
+        {items.map((item) => (
+          <a href={link(...item.segments)} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+    </header>
+    <main>
       <slot />
-    ) : (
-      <>
-        <header class="site-header">
-          <a href={link()}><h1 class="site-title">{siteName}</h1></a>
-        </header>
-        <main>
-          <slot />
-        </main>
-      </>
-    )}
+    </main>
   </body>
 </html>

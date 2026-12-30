@@ -46,11 +46,24 @@ describe('published images', () => {
 
   // spectra-scenario: photo-publishing / Large photo resized
   // spectra-scenario: photo-publishing / Large photo resized / resize results
-  it('publishes viewer copies within 2048 px and thumbnails within 800 px', async () => {
+  it('publishes large copies within 2048 px and thumbnails within 800 px', async () => {
     const sizes = new Set((await dimensions()).map((d) => d.size));
     for (const expected of ['2048x1365', '1365x2048', '800x533', '533x800', '640x480', '1600x1200', '800x600']) {
       expect(sizes, `missing ${expected}`).toContain(expected);
     }
+  });
+
+  // spectra-scenario: photo-publishing / Large photo resized
+  // spectra-scenario: photo-publishing / Large photo resized / resize results
+  it('uses large copies on album pages and thumbnails on category pages and the other-albums list', () => {
+    const size = (img) => `${img.getAttribute('width')}x${img.getAttribute('height')}`;
+    const page = (path) => parse(readPage(site.dist, path));
+    // Originals: kyoto 6000×4000, 4000×6000, 640×480; street 1600×1200.
+    expect(page('kyoto').querySelectorAll('.album-photos img').map(size)).toEqual(['2048x1365', '1365x2048', '640x480']);
+    expect(page('street').querySelectorAll('.album-photos img').map(size)).toEqual(['1600x1200']);
+    expect(page('events').querySelectorAll('a.album-card img').map(size)).toEqual(['800x533', '800x600']);
+    expect(page('kyoto').querySelectorAll('.other-albums img').map(size)).toEqual(['800x600']);
+    expect(page('street').querySelectorAll('.other-albums img').map(size)).toEqual(['800x533']);
   });
 
   // spectra-scenario: photo-publishing / Photo with GPS data
@@ -98,118 +111,159 @@ describe('published images', () => {
   });
 });
 
-describe('home page', () => {
-  // spectra-scenario: gallery-navigation / Visitor opens the home page
-  it('lists every album newest first, each linking to its album page', () => {
-    const page = parse(readPage(site.dist, ''));
-    const cards = page.querySelectorAll('a.album-card');
-    expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/kyoto/', '/street/']);
-    expect(cards.map((a) => a.querySelector('.album-title').text.trim())).toEqual(['京都の秋', 'street']);
+describe('site menu', () => {
+  const menu = (dist, path) =>
+    parse(readPage(dist, path))
+      .querySelectorAll('.site-header a')
+      .map((a) => [a.text.trim(), a.getAttribute('href')]);
+
+  // spectra-scenario: gallery-navigation / Menu contents
+  it('shows the name, the categories with albums and 關於 on every page', () => {
+    const expected = [
+      ['測試攝影', '/'],
+      ['商業拍攝', '/commercial/'],
+      ['活動紀錄', '/events/'],
+      ['關於', '/about/'],
+    ];
+    expect(menu(site.dist, '')).toEqual(expected);
+    expect(menu(site.dist, 'kyoto')).toEqual(expected);
   });
 
+  // spectra-scenario: gallery-navigation / Current page on each kind of page
+  // spectra-scenario: gallery-navigation / Current page on each kind of page / current page examples
+  it.each([
+    ['events', ['活動紀錄']],
+    ['kyoto', ['活動紀錄']],
+    ['about', ['關於']],
+    ['', []],
+  ])('marks the current page on /%s/', (path, marked) => {
+    const current = parse(readPage(site.dist, path))
+      .querySelectorAll('.site-header a[aria-current="page"]')
+      .map((a) => a.text.trim());
+    expect(current).toEqual(marked);
+  });
+
+  it('uses the site name in the browser title', () => {
+    expect(parse(readPage(site.dist, 'kyoto')).querySelector('title').text).toBe('京都の秋｜測試攝影');
+  });
+
+  it('uses only the category name as the browser title of a category page', () => {
+    expect(parse(readPage(site.dist, 'events')).querySelector('title').text).toBe('活動紀錄');
+  });
+});
+
+describe('home page', () => {
+  const home = () => parse(readPage(site.dist, ''));
+
   // spectra-scenario: gallery-navigation / Visitor opens the home page
-  it('shows each album cover as a thumbnail', () => {
-    const page = parse(readPage(site.dist, ''));
-    const covers = page.querySelectorAll('a.album-card img');
-    expect(covers.map((img) => `${img.getAttribute('width')}x${img.getAttribute('height')}`)).toEqual([
-      '800x533',
-      '800x600',
+  it('shows the name, the tagline and one entrance per category with albums', () => {
+    const page = home();
+    expect(page.querySelector('.home-name').text.trim()).toBe('測試攝影');
+    expect(page.querySelector('.home-tagline').text.trim()).toBe('台北攝影師');
+    const entrances = page.querySelectorAll('a.category-entrance');
+    expect(entrances.map((a) => [a.querySelector('.category-name').text.trim(), a.getAttribute('href')])).toEqual([
+      ['商業拍攝', '/commercial/'],
+      ['活動紀錄', '/events/'],
     ]);
-    for (const img of covers) expect(img.getAttribute('src')).toMatch(/\.webp$/);
+  });
+
+  // spectra-scenario: gallery-navigation / Entrance image
+  it("shows the large copy of each category's newest album cover", () => {
+    const sizes = home()
+      .querySelectorAll('a.category-entrance img')
+      .map((img) => `${img.getAttribute('width')}x${img.getAttribute('height')}`);
+    // products/p.jpg is 1200×800 (kept as is); kyoto/01.jpg is 6000×4000 (large copy 2048×1365).
+    expect(sizes).toEqual(['1200x800', '2048x1365']);
+  });
+});
+
+describe('category pages', () => {
+  // spectra-scenario: gallery-navigation / Visitor opens a category
+  it('lists the albums of the category newest first with title and year', () => {
+    const page = parse(readPage(site.dist, 'events'));
+    expect(page.querySelector('.category-heading').text.trim()).toBe('活動紀錄');
+    const cards = page.querySelectorAll('a.album-card');
+    expect(
+      cards.map((a) => [a.querySelector('.album-title').text.trim(), a.querySelector('.album-year').text.trim(), a.getAttribute('href')]),
+    ).toEqual([
+      ['京都の秋', '2026', '/kyoto/'],
+      ['street', '2025', '/street/'],
+    ]);
+  });
+
+  // spectra-scenario: gallery-navigation / Visitor opens a category
+  it('shows each album cover as a thumbnail', () => {
+    const sizes = parse(readPage(site.dist, 'events'))
+      .querySelectorAll('a.album-card img')
+      .map((img) => `${img.getAttribute('width')}x${img.getAttribute('height')}`);
+    expect(sizes).toEqual(['800x533', '800x600']);
+  });
+
+  // spectra-scenario: gallery-navigation / Empty category
+  it('builds no page for a category without albums', () => {
+    expect(existsSync(join(site.dist, 'wedding'))).toBe(false);
+    expect(existsSync(join(site.dist, 'commercial', 'index.html'))).toBe(true);
   });
 });
 
 describe('album page', () => {
+  const album = (path) => parse(readPage(site.dist, path));
+
   // spectra-scenario: gallery-navigation / Visitor opens an album
-  it('shows the title, description and one thumbnail per photo in order', () => {
-    const page = parse(readPage(site.dist, 'kyoto'));
+  it('stacks the large copy of every photo in order after the title and description', () => {
+    const page = album('kyoto');
     expect(page.querySelector('.album-heading').text.trim()).toBe('京都の秋');
     expect(page.querySelector('.album-description').text.trim()).toBe('三天兩夜的紅葉');
-    const links = page.querySelectorAll('a.photo-link');
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/kyoto/1/', '/kyoto/2/', '/kyoto/3/']);
-    expect(
-      links.map((a) => {
-        const img = a.querySelector('img');
-        return `${img.getAttribute('width')}x${img.getAttribute('height')}`;
-      }),
-    ).toEqual(['800x533', '533x800', '640x480']);
+    const photos = page.querySelectorAll('.album-photos img');
+    expect(photos.map((img) => img.getAttribute('alt'))).toEqual([
+      '京都の秋 第 1 張',
+      '京都の秋 第 2 張',
+      '京都の秋 第 3 張',
+    ]);
+    expect(photos.map((img) => `${img.getAttribute('width')}x${img.getAttribute('height')}`)).toEqual([
+      '2048x1365',
+      '1365x2048',
+      '640x480',
+    ]);
+  });
+
+  // spectra-scenario: gallery-navigation / Visitor opens an album
+  it('lists the other albums of the category, then a 回到頂端 link', () => {
+    const page = album('kyoto');
+    expect(page.querySelectorAll('.other-albums a.album-card').map((a) => a.getAttribute('href'))).toEqual(['/street/']);
+    const top = page.querySelector('a.back-to-top');
+    expect(top.getAttribute('href')).toBe('#top');
+    expect(page.querySelector('#top')).not.toBeNull();
+  });
+
+  // spectra-scenario: gallery-navigation / Visitor opens an album
+  it('links to no per-photo page, and none is built', () => {
+    const hrefs = album('kyoto').querySelectorAll('a').map((a) => a.getAttribute('href'));
+    expect(hrefs.filter((href) => /\/kyoto\/\d+\/$/.test(href))).toEqual([]);
+    expect(existsSync(join(site.dist, 'kyoto', '1'))).toBe(false);
+  });
+
+  // spectra-scenario: gallery-navigation / Only album in its category
+  it('shows no list of other albums for the only album in its category', () => {
+    expect(album('products').querySelector('.other-albums')).toBeNull();
   });
 
   // spectra-scenario: album-library / Title fallback
   it('shows no description when the album has none', () => {
-    const page = parse(readPage(site.dist, 'street'));
+    const page = album('street');
     expect(page.querySelector('.album-heading').text.trim()).toBe('street');
     expect(page.querySelector('.album-description')).toBeNull();
-    expect(page.querySelectorAll('a.photo-link')).toHaveLength(1);
+    expect(page.querySelectorAll('.album-photos img')).toHaveLength(1);
   });
 });
 
-describe('viewer pages', () => {
-  function viewer(path) {
-    const page = parse(readPage(site.dist, path));
-    const href = (selector) => page.querySelector(selector)?.getAttribute('href') ?? null;
-    return {
-      page,
-      prev: href('a.viewer-prev'),
-      next: href('a.viewer-next'),
-      album: href('a.viewer-back'),
-    };
-  }
-
-  // spectra-scenario: gallery-navigation / Previous and next links
-  // spectra-scenario: gallery-navigation / Previous and next links / link presence in a 3-photo album
-  it.each([
-    ['kyoto/1', null, '/kyoto/2/'],
-    ['kyoto/2', '/kyoto/1/', '/kyoto/3/'],
-    ['kyoto/3', '/kyoto/2/', null],
-  ])('%s has previous %s and next %s', (path, prev, next) => {
-    const v = viewer(path);
-    expect({ prev: v.prev, next: v.next, album: v.album }).toEqual({ prev, next, album: '/kyoto/' });
-  });
-
-  // spectra-scenario: gallery-navigation / JavaScript disabled
-  it('uses plain links, so navigation works without JavaScript', () => {
-    const { page } = viewer('kyoto/2');
-    const next = page.querySelector('a.viewer-next');
-    expect(next.tagName).toBe('A');
-    expect(next.getAttribute('onclick')).toBeUndefined();
-  });
-
-  it('gives the keyboard script the same targets as the links', () => {
-    const data = (path) => {
-      const el = viewer(path).page.querySelector('.viewer');
-      return {
-        prev: el.getAttribute('data-prev') ?? null,
-        next: el.getAttribute('data-next') ?? null,
-        album: el.getAttribute('data-album') ?? null,
-      };
-    };
-    expect(data('kyoto/2')).toEqual({ prev: '/kyoto/1/', next: '/kyoto/3/', album: '/kyoto/' });
-    expect(data('kyoto/3')).toEqual({ prev: '/kyoto/2/', next: null, album: '/kyoto/' });
-    expect(data('kyoto/1')).toEqual({ prev: null, next: '/kyoto/2/', album: '/kyoto/' });
-  });
-
-  it('shows the viewer copy of the photo', () => {
-    const img = viewer('kyoto/1').page.querySelector('.viewer-photo img');
-    expect(`${img.getAttribute('width')}x${img.getAttribute('height')}`).toBe('2048x1365');
-  });
-
-  // spectra-scenario: photo-publishing / Formatting camera settings
-  // spectra-scenario: photo-publishing / Formatting camera settings / value formats
-  it('shows the camera settings read from the original', () => {
-    const items = viewer('kyoto/1').page.querySelectorAll('.camera-settings li');
-    expect(items.map((li) => li.text.trim())).toEqual([
-      'SONY ILCE-7M4',
-      'FE 35mm F1.8',
-      'f/2.8',
-      '1/250s',
-      'ISO 400',
-    ]);
-  });
-
-  // spectra-scenario: photo-publishing / No metadata
-  it('shows no camera settings and no label for a photo without EXIF', () => {
-    expect(viewer('kyoto/3').page.querySelector('.camera-settings')).toBeNull();
+describe('about page', () => {
+  // spectra-scenario: gallery-navigation / Full profile
+  it('shows the about paragraphs, the Instagram link and the email link', () => {
+    const page = parse(readPage(site.dist, 'about'));
+    expect(page.querySelectorAll('.about-text p').map((p) => p.text.trim())).toEqual(['第一段', '第二段']);
+    expect(page.querySelector('a.contact-instagram').getAttribute('href')).toBe('https://www.instagram.com/huivisual/');
+    expect(page.querySelector('a.contact-email').getAttribute('href')).toBe('mailto:me@example.com');
   });
 });
 
@@ -224,30 +278,38 @@ describe('site built under a sub-path', () => {
   it('prefixes every internal link with the base path', () => {
     expect(sub.status, sub.output).toBe(0);
     const home = parse(readPage(sub.dist, ''));
-    expect(home.querySelectorAll('a.album-card').map((a) => a.getAttribute('href'))).toEqual([
-      '/portfolio/kyoto/',
-      '/portfolio/street/',
+    expect(home.querySelectorAll('a.category-entrance').map((a) => a.getAttribute('href'))).toEqual([
+      '/portfolio/commercial/',
+      '/portfolio/events/',
     ]);
     expect(home.querySelector('.site-header a').getAttribute('href')).toBe('/portfolio/');
-    const album = parse(readPage(sub.dist, 'kyoto'));
-    expect(album.querySelectorAll('a.photo-link')[1].getAttribute('href')).toBe('/portfolio/kyoto/2/');
-    const v = parse(readPage(sub.dist, 'kyoto/1'));
-    expect(v.querySelector('a.viewer-next').getAttribute('href')).toBe('/portfolio/kyoto/2/');
-    expect(v.querySelector('a.viewer-back').getAttribute('href')).toBe('/portfolio/kyoto/');
+    const events = parse(readPage(sub.dist, 'events'));
+    expect(events.querySelectorAll('a.album-card').map((a) => a.getAttribute('href'))[0]).toBe('/portfolio/kyoto/');
+    expect(home.querySelectorAll('.site-menu a').map((a) => a.getAttribute('href'))).toEqual([
+      '/portfolio/commercial/',
+      '/portfolio/events/',
+      '/portfolio/about/',
+    ]);
+    const kyoto = parse(readPage(sub.dist, 'kyoto'));
+    expect(kyoto.querySelectorAll('.other-albums a.album-card').map((a) => a.getAttribute('href'))).toEqual([
+      '/portfolio/street/',
+    ]);
   });
 
   it('serves images from under the base path', () => {
-    const home = parse(readPage(sub.dist, ''));
-    for (const img of home.querySelectorAll('img')) {
-      expect(img.getAttribute('src')).toMatch(/^\/portfolio\//);
+    for (const path of ['', 'events', 'kyoto']) {
+      for (const img of parse(readPage(sub.dist, path)).querySelectorAll('img')) {
+        expect(img.getAttribute('src')).toMatch(/^\/portfolio\//);
+      }
     }
   });
 });
 
+// Built with FIXTURE_SITE.nameOnly, so it also covers a site.yaml with only a name.
 describe('site built with the project configuration', () => {
   let own;
   beforeAll(async () => {
-    own = await buildFixtureSite({ base: null });
+    own = await buildFixtureSite({ base: null, site: 'nameOnly' });
   }, 180_000);
   afterAll(() => own?.cleanup());
 
@@ -256,14 +318,35 @@ describe('site built with the project configuration', () => {
   it('serves every link and image under /photos/', () => {
     expect(own.status, own.output).toBe(0);
     const home = parse(readPage(own.dist, ''));
-    expect(home.querySelectorAll('a.album-card').map((a) => a.getAttribute('href'))).toEqual([
-      '/photos/kyoto/',
-      '/photos/street/',
+    expect(home.querySelectorAll('a.category-entrance').map((a) => a.getAttribute('href'))).toEqual([
+      '/photos/commercial/',
+      '/photos/events/',
     ]);
     for (const img of home.querySelectorAll('img')) {
       expect(img.getAttribute('src')).toMatch(/^\/photos\//);
     }
-    const v = parse(readPage(own.dist, 'kyoto/2'));
-    expect(v.querySelector('a.viewer-back').getAttribute('href')).toBe('/photos/kyoto/');
+    const events = parse(readPage(own.dist, 'events'));
+    expect(events.querySelectorAll('a.album-card').map((a) => a.getAttribute('href'))[0]).toBe('/photos/kyoto/');
+    const kyoto = parse(readPage(own.dist, 'kyoto'));
+    const images = kyoto.querySelectorAll('img');
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) expect(img.getAttribute('src')).toMatch(/^\/photos\//);
+    for (const a of kyoto.querySelectorAll('a')) {
+      const href = a.getAttribute('href');
+      if (href !== '#top') expect(href).toMatch(/^\/photos\//);
+    }
+  });
+
+  // spectra-scenario: gallery-navigation / No about text
+  it('builds no about page and shows no 關於 link', () => {
+    expect(own.status, own.output).toBe(0);
+    expect(existsSync(join(own.dist, 'about'))).toBe(false);
+    const labels = parse(readPage(own.dist, '')).querySelectorAll('.site-header a').map((a) => a.text.trim());
+    expect(labels).toEqual(['測試攝影', '商業拍攝', '活動紀錄']);
+  });
+
+  // spectra-scenario: site-profile / Name only
+  it('shows no tagline on the home page', () => {
+    expect(parse(readPage(own.dist, '')).querySelector('.home-tagline')).toBeNull();
   });
 });

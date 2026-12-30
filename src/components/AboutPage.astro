@@ -1,0 +1,32 @@
+---
+interface Props {
+  /** The site profile from site.yaml; only rendered when it has about text. */
+  profile: {
+    name: string;
+    about: string[];
+    instagram?: { handle: string; url: string };
+    email?: string;
+  };
+}
+const { profile } = Astro.props;
+---
+<section class="about">
+  <h1 class="about-heading">關於</h1>
+  <div class="about-text">
+    {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+  {(profile.instagram || profile.email) && (
+    <ul class="contact-links">
+      {profile.instagram && (
+        <li>
+          <a class="contact-instagram" href={profile.instagram.url} rel="noopener">Instagram @{profile.instagram.handle}</a>
+        </li>
+      )}
+      {profile.email && (
+        <li>
+          <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+      )}
+    </ul>
+  )}
+</section>

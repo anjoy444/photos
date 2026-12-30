@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load, FAILSAFE_SCHEMA } from 'js-yaml';
+import { CATEGORIES, categoryByName, categoryNamesText } from './categories.js';
 
 /**
  * Album scanning: turns folders under albums/ into ordered album data.
@@ -16,6 +17,14 @@ export class AlbumError extends Error {
 }
 
 const FOLDER_PATTERN = /^(\d{4})-(\d{2})(?:-(\d{2}))?-(.+)$/;
+
+/** Compares slugs the way the output folders do: ignoring case and Unicode composition. */
+function slugKey(slug) {
+  return slug.normalize('NFC').toLowerCase();
+}
+
+/** Slugs of site pages that live next to album pages: the category pages and the about page. */
+const RESERVED_SLUGS = new Set([...CATEGORIES.map((category) => category.slug), 'about']);
 
 function isValidDate(year, month, day) {
   if (month < 1 || month > 12) return false;
@@ -34,6 +43,11 @@ export function parseAlbumFolderName(folder) {
     const [, y, m, d, slug] = match;
     const day = d === undefined ? undefined : Number(d);
     if (isValidDate(Number(y), Number(m), day)) {
+      if (RESERVED_SLUGS.has(slugKey(slug))) {
+        throw new AlbumError(
+          `相簿的網址名稱「${slug}」和網站的分類頁或關於頁相同，請改掉資料夾名稱：albums/${folder}`,
+        );
+      }
       return { slug, date: d === undefined ? `${y}-${m}` : `${y}-${m}-${d}` };
     }
   }
@@ -51,7 +65,7 @@ export function parseAlbumFolderName(folder) {
 export function assertUniqueSlugs(albums) {
   const seen = new Map();
   for (const album of albums) {
-    const key = album.slug.normalize('NFC').toLowerCase();
+    const key = slugKey(album.slug);
     const other = seen.get(key);
     if (other) {
       throw new AlbumError(
@@ -89,14 +103,20 @@ function readTextField(data, key, file) {
 }
 
 /**
- * Reads album.yaml text (or null when the file is absent) into
- * { title, description? }. The title falls back to the slug.
+ * Reads album.yaml text (null when the file is absent) into
+ * { title, description?, category }, where category is the category slug.
+ * The title falls back to the slug. album.yaml and its `category` are required.
  * All scalars are read as text, so `title: 2026` stays the text "2026".
  */
-export function parseAlbumMeta(text, { slug, file }) {
+export function parseAlbumMeta(text, { slug, file, folder }) {
+  if (text === null || text === undefined) {
+    throw new AlbumError(
+      `相簿資料夾裡需要 album.yaml，並寫上 category（可以用：${categoryNamesText()}）：albums/${folder}`,
+    );
+  }
   let data;
   // An empty or comment-only file has no keys (js-yaml rejects an empty document).
-  const hasContent = typeof text === 'string' && text.replace(/#.*$/gm, '').trim() !== '';
+  const hasContent = text.replace(/#.*$/gm, '').trim() !== '';
   if (hasContent) {
     try {
       data = load(text, { schema: FAILSAFE_SCHEMA });
@@ -106,11 +126,20 @@ export function parseAlbumMeta(text, { slug, file }) {
   }
   if (data === undefined || data === null) data = {};
   if (typeof data !== 'object' || Array.isArray(data)) {
-    throw new AlbumError(`album.yaml 必須是「title: …」「description: …」這樣的設定：${file}`);
+    throw new AlbumError(`album.yaml 必須是「title: …」「category: …」這樣的設定：${file}`);
   }
   const title = readTextField(data, 'title', file) ?? slug;
   const description = readTextField(data, 'description', file);
-  return description === undefined ? { title } : { title, description };
+  const categoryName = readTextField(data, 'category', file);
+  const category = categoryName === undefined ? undefined : categoryByName(categoryName);
+  if (!category) {
+    const problem = categoryName === undefined ? '沒有寫 category' : `category「${categoryName}」不是可用的分類`;
+    throw new AlbumError(`album.yaml ${problem}，可以用：${categoryNamesText()}：${file}`);
+  }
+  const meta = { title };
+  if (description !== undefined) meta.description = description;
+  meta.category = category.slug;
+  return meta;
 }
 
 const PHOTO_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
@@ -138,7 +167,7 @@ export function pickCover(photoNames) {
 
 /**
  * Reads every album folder under `root` into ordered album data:
- * { folder, slug, title, description?, date, cover, photos }, where cover and
+ * { folder, slug, title, description?, category, date, cover, photos }, where cover and
  * each photo are { name, file } with `file` an absolute path.
  * Folders with no photos are skipped with a warning; naming problems throw AlbumError.
  */
@@ -161,6 +190,7 @@ export function scanAlbums(root, { warn = console.warn } = {}) {
     const meta = parseAlbumMeta(metaName ? readFileSync(metaFile, 'utf8') : null, {
       slug,
       file: `albums/${folder}/album.yaml`,
+      folder,
     });
     const photos = photoNames.map((name) => ({ name, file: join(dir, name) }));
     const coverName = pickCover(photoNames);

@@ -1,0 +1,15 @@
+---
+import AlbumCard from './AlbumCard.astro';
+
+interface Props {
+  /** A category group from groupByCategory(), with at least one album. */
+  group: { name: string; slug: string; albums: any[] };
+}
+const { group } = Astro.props;
+---
+<section class="category-intro">
+  <h1 class="category-heading">{group.name}</h1>
+</section>
+<div class="album-list">
+  {group.albums.map((album) => <AlbumCard album={album} />)}
+</div>

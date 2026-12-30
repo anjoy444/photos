@@ -1,6 +1,6 @@
 /**
- * Build-time gallery data for the pages: scans the album folders, reads camera
- * settings from the originals, and produces resized, metadata-free copies.
+ * Build-time gallery data for the pages: scans the album folders and produces
+ * resized, metadata-free copies of the photos.
  *
  * Never read `.src` of an original's ImageMetadata (and never spread or
  * serialize it): Astro copies an original into the build output once its raw
@@ -8,7 +8,6 @@
  */
 import { getImage } from 'astro:assets';
 import { scanAlbums } from './albums.js';
-import { readCameraSettings } from './exif.js';
 import { fitWithin, VIEWER_EDGE, THUMB_EDGE } from './sizing.js';
 
 const originals = import.meta.glob(
@@ -33,12 +32,8 @@ async function resized(image, edge) {
 
 async function loadPhoto(folder, photo) {
   const image = findOriginal(folder, photo.name);
-  const [viewer, thumb, settings] = await Promise.all([
-    resized(image, VIEWER_EDGE),
-    resized(image, THUMB_EDGE),
-    readCameraSettings(photo.file),
-  ]);
-  return { name: photo.name, viewer, thumb, settings };
+  const [viewer, thumb] = await Promise.all([resized(image, VIEWER_EDGE), resized(image, THUMB_EDGE)]);
+  return { name: photo.name, viewer, thumb };
 }
 
 async function loadAlbum(album) {
@@ -48,6 +43,7 @@ async function loadAlbum(album) {
     slug: album.slug,
     title: album.title,
     description: album.description,
+    category: album.category,
     date: album.date,
     cover: photos.find((p) => p.name === album.cover.name),
     photos,

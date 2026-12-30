@@ -158,7 +158,7 @@ describe('home page', () => {
   // spectra-scenario: gallery-navigation / Visitor opens the home page
   it('shows the name, the tagline and one entrance per category with albums', () => {
     const page = home();
-    expect(page.querySelector('.home-name').text.trim()).toBe('測試攝影');
+    expect(page.querySelector('.site-header .site-title').text.trim()).toBe('測試攝影');
     expect(page.querySelector('.home-tagline').text.trim()).toBe('台北攝影師');
     const entrances = page.querySelectorAll('a.category-entrance');
     expect(entrances.map((a) => [a.querySelector('.category-name').text.trim(), a.getAttribute('href')])).toEqual([

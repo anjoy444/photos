@@ -46,7 +46,7 @@ img { display: block; max-width: 100%; height: auto; }
 main { padding: 0 clamp(16px, 4vw, 48px) clamp(32px, 6vw, 72px); }
 
 .home-intro { margin-bottom: calc(var(--gap) * 2); text-align: center; }
-.home-name { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 42px; font-weight: 400; }
+.home-heading { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 42px; font-weight: 400; }
 .home-tagline { margin: 10px 0 0; color: var(--muted); }
 
 .category-entrances {

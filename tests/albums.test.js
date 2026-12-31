@@ -35,7 +35,7 @@ describe('parseAlbumFolderName', () => {
 describe('reserved album slugs', () => {
   // spectra-scenario: album-library / Album slug collides with a page
   // spectra-scenario: album-library / Album slug collides with a page / reserved slugs
-  it.each(['2026-05-wedding', '2026-05-About', '2026-05-commercial', '2026-05-EVENTS'])(
+  it.each(['2026-05-wedding', '2026-05-About', '2026-05-commercial', '2026-05-EVENTS', '2026-05-Portrait'])(
     'fails naming the folder %s',
     (name) => {
       expect(() => parseAlbumFolderName(name)).toThrow(AlbumError);
@@ -113,7 +113,7 @@ describe('sortAlbums', () => {
 
 describe('parseAlbumMeta', () => {
   const ctx = { slug: 'kyoto', file: 'albums/2026-10-kyoto/album.yaml', folder: '2026-10-kyoto' };
-  const ACCEPTED = ['商業拍攝', '活動紀錄', '婚紗'];
+  const ACCEPTED = ['商業拍攝', '活動紀錄', '婚紗', '人像'];
 
   // spectra-scenario: album-library / Title fallback
   it('falls back to the slug with no description when only the category is given', () => {
@@ -160,7 +160,7 @@ describe('parseAlbumMeta', () => {
   it.each([
     ['no album.yaml', null, 'albums/2026-10-kyoto'],
     ['title only', 'title: 靜物\n', ctx.file],
-    ['unknown category', 'category: 人像\n', ctx.file],
+    ['unknown category', 'category: 風景\n', ctx.file],
     ['the old name 婚禮', 'category: 婚禮\n', ctx.file],
     ['empty file', '', ctx.file],
     ['comment-only file', '# 之後再寫\n', ctx.file],

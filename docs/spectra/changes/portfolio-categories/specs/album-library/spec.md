@@ -7,7 +7,7 @@
 
 ### Requirement: Optional album title and description file
 
-The system SHALL require an `album.yaml` file in every album folder that contains photos. The file SHALL accept optional string keys `title` and `description` and a required string key `category`. The system SHALL use `title` as the album title, falling back to the slug when the key is missing. The system SHALL show `description` only when present. The `category` value, trimmed of surrounding whitespace, MUST equal one of `商業拍攝`, `活動紀錄` or `婚紗`, and the album SHALL belong to the matching category. The build MUST fail with a message naming the file when `album.yaml` is not valid YAML. The build MUST fail with a message naming the folder or file, and listing the three accepted category values, when `album.yaml` is missing, has no `category`, or has a `category` outside the three values. Folders without photos SHALL keep being skipped with a warning and SHALL NOT be checked for `album.yaml`.
+The system SHALL require an `album.yaml` file in every album folder that contains photos. The file SHALL accept optional string keys `title` and `description` and a required string key `category`. The system SHALL use `title` as the album title, falling back to the slug when the key is missing. The system SHALL show `description` only when present. The `category` value, trimmed of surrounding whitespace, MUST equal one of `商業拍攝`, `活動紀錄`, `婚紗` or `人像`, and the album SHALL belong to the matching category. The build MUST fail with a message naming the file when `album.yaml` is not valid YAML. The build MUST fail with a message naming the folder or file, and listing the four accepted category values, when `album.yaml` is missing, has no `category`, or has a `category` outside the four values. Folders without photos SHALL keep being skipped with a warning and SHALL NOT be checked for `album.yaml`.
 
 #### Scenario: Title fallback
 
@@ -33,9 +33,9 @@ The system SHALL require an `album.yaml` file in every album folder that contain
 
 | Folder content | Result |
 | -------------- | ------ |
-| photos, no `album.yaml` | build fails naming the folder and listing `商業拍攝`, `活動紀錄`, `婚紗` |
-| `album.yaml` with `title: 靜物` only | build fails naming the file and listing the three values |
-| `album.yaml` with `category: 人像` | build fails naming the file and listing the three values |
+| photos, no `album.yaml` | build fails naming the folder and listing `商業拍攝`, `活動紀錄`, `婚紗`, `人像` |
+| `album.yaml` with `title: 靜物` only | build fails naming the file and listing the four values |
+| `album.yaml` with `category: 風景` | build fails naming the file and listing the four values |
 | `album.yaml` with `category: " 商業拍攝 "` | album belongs to the commercial category |
 | no photos, no `album.yaml` | folder skipped with a warning, build continues |
 
@@ -43,21 +43,21 @@ The system SHALL require an `album.yaml` file in every album folder that contain
 
 ### Requirement: Fixed category list
 
-The system SHALL define exactly three categories in this order, each with a category value written in `album.yaml`, a display label shown to visitors, and a URL slug: value `商業拍攝` with label `商業拍攝｜WORK` and slug `commercial`, value `活動紀錄` with label `活動紀錄｜EVENT` and slug `events`, and value `婚紗` with label `婚紗｜WEDDING` and slug `wedding`. Within a category, albums SHALL keep the album order (newest first).
+The system SHALL define exactly four categories in this order, each with a category value written in `album.yaml`, a display label shown to visitors, and a URL slug: value `商業拍攝` with label `商業拍攝｜WORK` and slug `commercial`, value `活動紀錄` with label `活動紀錄｜EVENT` and slug `events`, value `婚紗` with label `婚紗｜WEDDING` and slug `wedding`, and value `人像` with label `人像｜PORTRAIT` and slug `portrait`. Within a category, albums SHALL keep the album order (newest first).
 
 #### Scenario: Albums grouped by category
 
 - **WHEN** albums `2026-10-kyoto` (活動紀錄), `2026-11-still-life` (商業拍攝) and `2025-06-street` (活動紀錄) are read
-- **THEN** the events category holds `kyoto` then `street`, the commercial category holds `still-life`, and the wedding category holds no albums
+- **THEN** the events category holds `kyoto` then `street`, the commercial category holds `still-life`, and the wedding and portrait categories hold no albums
 
 #### Scenario: Category labels
 
 - **WHEN** the categories are listed in order
-- **THEN** their labels are `商業拍攝｜WORK`, `活動紀錄｜EVENT` and `婚紗｜WEDDING`, and their slugs are `commercial`, `events` and `wedding`
+- **THEN** their labels are `商業拍攝｜WORK`, `活動紀錄｜EVENT`, `婚紗｜WEDDING` and `人像｜PORTRAIT`, and their slugs are `commercial`, `events`, `wedding` and `portrait`
 
 ### Requirement: Album slugs stay clear of site pages
 
-The build MUST fail with a message naming the folder when an album slug equals a category slug (`commercial`, `events`, `wedding`) or `about`. The comparison SHALL ignore letter case and Unicode composition, as the duplicate-slug check does.
+The build MUST fail with a message naming the folder when an album slug equals a category slug (`commercial`, `events`, `wedding`, `portrait`) or `about`. The comparison SHALL ignore letter case and Unicode composition, as the duplicate-slug check does.
 
 #### Scenario: Album slug collides with a page
 
@@ -70,4 +70,5 @@ The build MUST fail with a message naming the folder when an album slug equals a
 | ----------- | ------ |
 | `2026-05-wedding` | build fails naming `2026-05-wedding` |
 | `2026-05-About` | build fails naming `2026-05-About` |
+| `2026-05-Portrait` | build fails naming `2026-05-Portrait` |
 | `2026-05-wedding-lin` | slug `wedding-lin`, build continues |

@@ -3,11 +3,12 @@ import { CATEGORIES, groupByCategory, otherAlbums } from '../src/lib/categories.
 
 describe('CATEGORIES', () => {
   // spectra-scenario: album-library / Category labels
-  it('defines the three categories in menu order with value, label and slug', () => {
+  it('defines the four categories in menu order with value, label and slug', () => {
     expect(CATEGORIES.map((c) => [c.name, c.label, c.slug])).toEqual([
       ['商業拍攝', '商業拍攝｜WORK', 'commercial'],
       ['活動紀錄', '活動紀錄｜EVENT', 'events'],
       ['婚紗', '婚紗｜WEDDING', 'wedding'],
+      ['人像', '人像｜PORTRAIT', 'portrait'],
     ]);
   });
 });
@@ -26,6 +27,7 @@ describe('groupByCategory', () => {
       ['commercial', ['still-life']],
       ['events', ['kyoto', 'street']],
       ['wedding', []],
+      ['portrait', []],
     ]);
   });
 });

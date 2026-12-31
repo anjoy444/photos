@@ -4,8 +4,8 @@
 
 ## What Changes
 
-- 新增三個固定分類：商業拍攝（網址 `commercial`）、活動紀錄（`events`）、婚紗（`wedding`）。每本相簿在 `album.yaml` 寫 `category:` 指定分類（只寫中文）；網站上顯示為「商業拍攝｜WORK」「活動紀錄｜EVENT」「婚紗｜WEDDING」。
-- **BREAKING**：`album.yaml` 變成必要檔案，而且必須有 `category`。沒有這個檔案、沒寫分類或分類不是這三個之一時，建置失敗並說明是哪個資料夾。
+- 新增三個固定分類：商業拍攝（網址 `commercial`）、活動紀錄（`events`）、婚紗（`wedding`）。每本相簿在 `album.yaml` 寫 `category:` 指定分類（只寫中文）；網站上顯示為「商業拍攝｜WORK」「活動紀錄｜EVENT」「婚紗｜WEDDING」。之後擁有者再加上第四個分類「人像」（網址 `portrait`，顯示為「人像｜PORTRAIT」）。
+- **BREAKING**：`album.yaml` 變成必要檔案，而且必須有 `category`。沒有這個檔案、沒寫分類或分類不是這幾個之一時，建置失敗並說明是哪個資料夾。
 - 新增網站資料檔 `site.yaml`（在專案根目錄），寫網站名稱、一句介紹、關於頁的自我介紹、Instagram 帳號和 email。
 - 首頁改成：網站名稱、一句介紹，加上每個分類一個大入口，用該分類最新相簿的封面當圖。還沒有相簿的分類不出現。
 - 新增上方選單：網站名稱連回首頁，接著是有相簿的分類，最後是「關於」。

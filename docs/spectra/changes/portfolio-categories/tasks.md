@@ -21,7 +21,7 @@
 
 ## 4. 擁有者確認
 
-- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.15] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
+- [ ] 4.1 [after: 2.6, 2.7, 3.2, 5.3, 6.3, 7.15, 8.2, 8.3, 8.4] 擁有者填好 `site.yaml` 的 `name`、`tagline`、`about`、`instagram`、`email`，執行 `npm run dev` 在瀏覽器打開終端機顯示的網址。驗證：首頁看得到名稱、介紹和「商業拍攝」入口；選單有「商業拍攝」和「關於」；點入口進到分類頁，看得到「靜物」和年份 2026；點進去看到 5 張照片往下排，最下面有「回到頂端」；關於頁的 Instagram 和 email 連結都打得開；外觀和參考網站 `https://huivisual11.myportfolio.com/lookbook` 並排比較時，底色、文字顏色、網站名稱和選單的字體、封面格子的比例和滑過去的效果都相近；分類頁和相簿頁的左欄版面和 `https://aaurastudio.com/` 並排比較時，左欄位置、直排選單和 3 欄橫式封面格子相近。
 - [ ] 4.2 [after: 4.1] 擁有者執行 `npm run deploy`。驗證：`https://anjoy444.github.io/photos/` 顯示新的首頁，`https://anjoy444.github.io/photos/commercial/` 和 `https://anjoy444.github.io/photos/still-life/` 都打得開。
 
 ## 5. 外觀
@@ -53,3 +53,10 @@
 - [x] 7.13 [after: 7.12] 依「Follow block on home and category pages」，把首頁的追蹤區塊抽成 src/components/FollowBlock.astro（class 改成 `follow-block`），首頁和 src/components/CategoryPage.astro 都在最下面使用；相簿頁和關於頁不放。驗證：tests/site.test.js 檢查首頁和 `/events/` 的追蹤區塊文字、連結順序和 `aria-label`，`/kyoto/` 和 `/about/` 沒有追蹤區塊，只有名稱的 `site.yaml` 時首頁和分類頁都沒有，先失敗再通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截 `/events/` 確認。
 - [x] 7.14 [after: 7.13] 依擁有者要求，追蹤區塊整體縮小（首頁和分類頁共用）：小字 14px 改 12px、大字帳號 `clamp(28px, 4vw, 44px)` 改 `clamp(22px, 2.6vw, 30px)`、圖示 30px 改 24px、圖示間距 `clamp(32px, 4vw, 56px)` 改 `clamp(24px, 3vw, 40px)`，區塊上方和圖示上方的留白也依比例縮小。驗證：`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁和 `/events/` 確認。
 - [x] 7.15 [after: 7.14] 依「Follow block on home, category and album pages」，src/components/AlbumPage.astro 在其他作品區塊下方、回到頂端連結之前加上 FollowBlock。驗證：tests/site.test.js 檢查 `/kyoto/` 的追蹤區塊文字、連結和 `aria-label`，位置在其他作品之後、回到頂端之前，`/about/` 仍然沒有，只有名稱的 `site.yaml` 時相簿頁也沒有，先失敗再通過；`npm test` 和 `npm run build` 通過；無頭 Chrome 截相簿頁確認。
+
+## 8. 第四個分類「人像｜PORTRAIT」
+
+- [x] 8.1 [after: 7.15] 依「分類固定為四個，寫在 album.yaml 的 category」的對照表，src/lib/categories.js 在婚紗之後加上第四個分類：值 `人像`、顯示名稱 `人像｜PORTRAIT`、網址名稱 `portrait`；`portrait` 因此也不能當相簿網址（Album slugs stay clear of site pages）。驗證：tests/categories.test.js 的「Category labels」和「Albums grouped by category」改成四個分類；tests/albums.test.js 的未知分類例子從 `人像` 改成 `風景`，錯誤訊息列出四個值，`2026-05-Portrait` 會建置失敗；測試先失敗再通過；`npm test` 通過。
+- [x] 8.2 [after: 8.1] 依「外觀採用參考網站的顏色、字體和格子比例」更新後的首頁分類入口那段，src/styles/global.css 的 `.category-entrances` 改成一排 4 個，900px 以下 2 個、540px 以下 1 個不變。驗證：內容審閱，對照設計文件；`npm test` 和 `npm run build` 通過；無頭 Chrome 截首頁 1440px 寬，4 個入口在同一排。擁有者的外觀確認在 4.1。
+- [x] 8.3 [after: 8.1] 更新 README.md：`category` 可以寫的值加上「人像」、顯示名稱對照表加上 `人像｜PORTRAIT` 和 `/portrait/`，不能用的相簿網址加上 `portrait`。驗證：內容審閱，README.md 的分類值、顯示名稱和網址和 design.md 的對照表一致。
+- [x] 8.4 [after: 8.1] 在擁有者電腦上新增示意相簿 `albums/2026-12-portrait-sample/`（`title: 人像示意`、`category: 人像`），放一張從 albums/2026-11-still-life/ 複製的照片；只在擁有者電腦上，不進 git。驗證：`npm run build` 成功，產生 `dist/portrait/index.html` 和 `dist/portrait-sample/index.html`，外流檢查通過。

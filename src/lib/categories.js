@@ -7,6 +7,7 @@ export const CATEGORIES = Object.freeze([
   Object.freeze({ name: '商業拍攝', label: '商業拍攝｜WORK', slug: 'commercial' }),
   Object.freeze({ name: '活動紀錄', label: '活動紀錄｜EVENT', slug: 'events' }),
   Object.freeze({ name: '婚紗', label: '婚紗｜WEDDING', slug: 'wedding' }),
+  Object.freeze({ name: '人像', label: '人像｜PORTRAIT', slug: 'portrait' }),
 ]);
 
 /** The category whose display name is `name`, or undefined. */
